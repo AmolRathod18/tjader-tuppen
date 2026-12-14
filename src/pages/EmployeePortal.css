@@ -127,18 +127,6 @@
 .employee-self-details dt { color: var(--color-text-secondary); font-size: .8rem; }
 .employee-self-details dd { font-weight: 650; margin: 4px 0 0; }
 
-.employee-dashboard .workflow-banner {
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-  gap: 12px 18px; background: var(--color-surface); border: 1px solid var(--color-border);
-  border-radius: 12px; margin-block-end: 18px; padding: clamp(14px, 2.4vw, 22px);
-}
-.employee-dashboard .workflow-banner h2 { margin: 0; font-size: 1.1rem; }
-.employee-dashboard .workflow-banner p { margin: 4px 0 0; color: var(--color-text-muted); }
-.employee-dashboard .workflow-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-@media (max-width: 480px) {
-  .employee-dashboard .workflow-actions { width: 100%; }
-  .employee-dashboard .workflow-actions .btn { flex: 1 1 auto; justify-content: center; }
-}
 /* Keep the dashboard portrait larger without changing account-menu avatars. */
 .employee-dashboard .workflow-banner .employee-picture {
   width: clamp(64px, 7vw, 76px);

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { getWorkEntryBreakdown, getWorkEntryHours } from '../utils/workHours';
+import { stockholmDate } from '../utils/isoWeek';
 import { useLanguage } from '../context/LanguageContext';
 import { StatCard } from '../components/ui/Components';
 import { Badge } from '../components/ui/Components';
@@ -20,17 +21,13 @@ function formatDatabaseBytes(bytes) {
   return `${(bytes / (1000 ** unitIndex)).toFixed(unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`;
 }
 
-function todayStr() {
-  return new Date().toISOString().split('T')[0];
-}
-
 export default function Dashboard() {
   const {
     companies, projects, employees, workEntries,
     getProjectById, getEmployeeById, getCompanyById,
     loadCompanies, loadProjects, loadEmployees, loadWorkEntries,
   } = useApp();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const navigate = useNavigate();
   const hasLoaded = useRef(false);
   const [databaseUsage, setDatabaseUsage] = useState({ usedBytes: null, error: false });
@@ -48,7 +45,7 @@ export default function Dashboard() {
       });
   }, []);
 
-  const today = todayStr();
+  const today = stockholmDate();
   const todayLabel = new Date(`${today}T00:00:00`).toLocaleDateString(t('ui_locale'));
   const activeProjects  = projects.filter(p => p.status === 'Active').length;
   const databaseAvailableBytes = databaseUsage.usedBytes === null
@@ -75,6 +72,20 @@ export default function Dashboard() {
 
   return (
     <div className="dashboard-page">
+      <section className="workflow-banner" aria-label={lang === 'sv' ? 'Genvägar för tidrapportering' : 'Time reporting shortcuts'}>
+        <div>
+          <h2>{lang === 'sv' ? 'Tidrapportering' : 'Time reporting'}</h2>
+          <p>{lang === 'sv' ? 'Registrera dagens arbete och granska veckans timmar.' : 'Log today’s work and review the week’s hours.'}</p>
+        </div>
+        <div className="workflow-actions">
+          <button type="button" className="btn btn-primary" onClick={() => navigate('/work-entry?new=1')}>
+            <Plus size={16} aria-hidden="true" /> {lang === 'sv' ? 'Registrera arbete' : 'Add work entry'}
+          </button>
+          <button type="button" className="btn btn-outline" onClick={() => navigate('/reports?view=weekly')}>
+            <CalendarCheck size={16} aria-hidden="true" /> {lang === 'sv' ? 'Granska veckan' : 'Review this week'}
+          </button>
+        </div>
+      </section>
       {/* ── Stat Cards ── */}
       <div className="stat-grid">
         <StatCard label={t('dash_total_clients')} value={companies.length} subtext={t('dash_registered', [companies.length])} colorClass="blue" icon={Building2} />

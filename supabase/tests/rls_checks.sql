@@ -40,3 +40,8 @@ order by tablename, policyname;
 -- update public.feedback set is_approved = true where false;
 -- Authenticated admin session: the same operations must succeed, while this must fail:
 -- update public.admin_profiles set role = 'user' where id = auth.uid();
+
+
+-- After migration 0018: both values must be false.
+select has_function_privilege('anon', 'public.email_exists_in_auth(text)', 'execute') as anon_can_lookup_accounts,
+       has_function_privilege('authenticated', 'public.email_exists_in_auth(text)', 'execute') as signed_in_can_lookup_accounts;

@@ -18,51 +18,40 @@ const todayDate = () => new Intl.DateTimeFormat('sv-SE', {
   timeZone: STOCKHOLM_TIME_ZONE,
 }).format(new Date());
 
-function TimeSelect({ value, onChange }) {
-  const [rawHours, rawMinutes] = (value || '').split(':');
-  const numericHours = Number(rawHours);
-  const hasValue = Number.isInteger(numericHours) && numericHours >= 0 && numericHours <= 23;
-
-  const [selection, setSelection] = useState({
-    hour: hasValue ? String(numericHours).padStart(2, '0') : '',
-    minute: hasValue ? String(rawMinutes || '').padStart(2, '0') : '',
-  });
+function TimeSelect({ value, onChange, label, lang }) {
+  const parse = time => /^([01]\d|2[0-3]):[0-5]\d$/.test(time || '')
+    ? { hour: time.slice(0, 2), minute: time.slice(3) }
+    : { hour: '', minute: '' };
+  const [selection, setSelection] = useState(() => parse(value));
+  const lastEmitted = useRef(value);
+  const hourLabel = lang === 'sv' ? 'Timme' : 'Hour';
+  const minuteLabel = lang === 'sv' ? 'Minut' : 'Minute';
 
   useEffect(() => {
-    const [nextRawHours, nextRawMinutes] = (value || '').split(':');
-    const nextNumericHours = Number(nextRawHours);
-    const nextHasValue = Number.isInteger(nextNumericHours) && nextNumericHours >= 0 && nextNumericHours <= 23;
-
-    setSelection({
-      hour: nextHasValue ? String(nextNumericHours).padStart(2, '0') : '',
-      minute: nextHasValue ? String(nextRawMinutes || '').padStart(2, '0') : '',
-    });
+    if (value !== lastEmitted.current) {
+      lastEmitted.current = value;
+      setSelection(parse(value));
+    }
   }, [value]);
 
   const updateTime = (part, nextValue) => {
-    const nextSelection = { ...selection, [part]: nextValue };
-    setSelection(nextSelection);
-    const { hour: nextHour, minute: nextMinute } = nextSelection;
-
-    if (!nextHour || !nextMinute) {
-      onChange('');
-      return;
-    }
-
-    onChange(`${String(nextHour).padStart(2, '0')}:${String(nextMinute).padStart(2, '0')}`);
+    const next = { ...selection, [part]: nextValue };
+    setSelection(next);
+    lastEmitted.current = next.hour && next.minute ? `${next.hour}:${next.minute}` : '';
+    onChange(lastEmitted.current);
   };
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-      <select value={selection.hour} aria-label="Hour" onChange={event => updateTime('hour', event.target.value)}>
-        <option value="">Hour</option>
+      <select value={selection.hour} aria-label={`${label}: ${hourLabel}`} onChange={event => updateTime('hour', event.target.value)}>
+        <option value="">{hourLabel}</option>
         {Array.from({ length: 24 }, (_, index) => {
           const option = String(index).padStart(2, '0');
           return <option key={option} value={option}>{option}</option>;
         })}
       </select>
-      <select value={selection.minute} aria-label="Minute" onChange={event => updateTime('minute', event.target.value)}>
-        <option value="">Min</option>
+      <select value={selection.minute} aria-label={`${label}: ${minuteLabel}`} onChange={event => updateTime('minute', event.target.value)}>
+        <option value="">{minuteLabel}</option>
         {Array.from({ length: 60 }, (_, index) => {
             const option = String(index).padStart(2, '0');
           return <option key={option} value={option}>{option}</option>;
@@ -112,11 +101,31 @@ function SectionLabel({ icon: Icon, label }) {
 function FormView({ form, errors, submitError, setField, onSave, onCancel, editItem,
   companies, formProjects, activeEmployees, getCompanyById, recommendation, onApplyRecommendation,
   onDismissRecommendation, recommendationEmployeeName, recommendationProject,
-  recommendationCompany, recommendationHours, recommendationTravel, t }) {
+  recommendationCompany, recommendationHours, recommendationTravel, saving, lang, t }) {
 
   const shiftHours = calculateShiftHours(form.startTime, form.endTime);
   const automaticNormalHours = shiftHours !== null ? shiftHours : 0;
-  const [isNormalHoursEditing, setIsNormalHoursEditing] = useState(false);
+  const [manualEditing, setIsNormalHoursEditing] = useState(false);
+  const isNormalHoursEditing = manualEditing || form.normalHours !== '';
+  const travelRef = useRef(null);
+  const travelFields = ['travelStartPlace', 'travelEndPlace', 'travelKilometers', 'travelHours', 'travelRemarks'];
+  const hasTravel = travelFields.some(key => String(form[key] ?? '').trim());
+  const hasTravelErrors = travelFields.some(key => errors[key]);
+  useEffect(() => {
+    if (hasTravel || hasTravelErrors) travelRef.current.open = true;
+  }, [hasTravel, hasTravelErrors]);
+  const sv = lang === 'sv';
+  const number = new Intl.NumberFormat(sv ? 'sv-SE' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const hoursPreview = form.date && shiftHours !== null && shiftHours > 0 ? getWorkEntryBreakdown({
+    ...form, normalHours: form.normalHours === '' ? shiftHours : Number(form.normalHours),
+  }) : null;
+  const hoursSummary = hoursPreview ? [
+    [t('we_normal_hours'), hoursPreview.normalHours],
+    [t('we_normal_overtime'), hoursPreview.normalOvertime],
+    [t('we_weekend_overtime'), hoursPreview.weekendOvertime],
+    [t('we_total_hours'), hoursPreview.normalHours + hoursPreview.normalOvertime + hoursPreview.weekendOvertime],
+  ] : [];
+  const crossesMidnight = Boolean(shiftHours && form.endTime < form.startTime);
   const displayedNormalHours = isNormalHoursEditing
     ? (form.normalHours === '' ? automaticNormalHours.toFixed(2) : form.normalHours)
     : (shiftHours === null ? '' : automaticNormalHours.toFixed(2));
@@ -150,10 +159,10 @@ function FormView({ form, errors, submitError, setField, onSave, onCancel, editI
         </div>
         <div style={{ display: 'flex', gap: 10 }}>
           <button className="btn btn-ghost" onClick={onCancel}>{t('btn_cancel')}</button>
-          <button id="save-work-btn" className="btn btn-primary" onClick={onSave}
+          <button id="save-work-btn" className="btn btn-primary" onClick={onSave} disabled={saving}
             style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
             <CheckCircle size={15} />
-            {editItem ? t('btn_save') : t('we_btn_log')}
+            {saving ? (sv ? 'Sparar…' : 'Saving…') : editItem ? t('btn_save') : t('we_btn_log')}
           </button>
         </div>
       </div>
@@ -176,8 +185,8 @@ function FormView({ form, errors, submitError, setField, onSave, onCancel, editI
             </div>
 
             <div className="form-group">
-              <label>{t('lbl_employee')} *</label>
-              <select value={form.employeeId}
+              <label htmlFor="work-entry-employee">{t('lbl_employee')} *</label>
+              <select id="work-entry-employee" value={form.employeeId}
                 onChange={e => setField('employeeId', e.target.value)}
                 style={fs('employeeId')}>
                 <option value="">{t('we_select_employee')}</option>
@@ -200,8 +209,8 @@ function FormView({ form, errors, submitError, setField, onSave, onCancel, editI
             </div>
 
             <div className="form-group">
-              <label>{t('lbl_project')} *</label>
-              <select value={form.projectId}
+              <label htmlFor="work-entry-project">{t('lbl_project')} *</label>
+              <select id="work-entry-project" value={form.projectId}
                 onChange={e => setField('projectId', e.target.value)}
                 style={fs('projectId')}>
                 <option value="">{t('we_select_project')}</option>
@@ -224,13 +233,13 @@ function FormView({ form, errors, submitError, setField, onSave, onCancel, editI
 
             <div className="form-group">
               <label>{t('we_start_time')}</label>
-              <TimeSelect value={form.startTime}
+              <TimeSelect value={form.startTime} label={t('we_start_time')} lang={lang}
                 onChange={value => setTimeField('startTime', value)} />
             </div>
 
             <div className="form-group">
               <label>{t('we_end_time')}</label>
-              <TimeSelect value={form.endTime}
+              <TimeSelect value={form.endTime} label={t('we_end_time')} lang={lang}
                 onChange={value => setTimeField('endTime', value)} />
             </div>
 
@@ -284,6 +293,19 @@ function FormView({ form, errors, submitError, setField, onSave, onCancel, editI
             </div>
           </div>
 
+          <section className="workflow-summary" aria-label={sv ? 'Förhandsvisning av rapporterade timmar' : 'Reported hours preview'}>
+            <h3>{sv ? 'Förhandsvisning av timmar' : 'Hours preview'}</h3>
+            {errors.hours && <FieldError message={errors.hours} />}
+            {hoursPreview ? (
+              <>
+                <dl className="workflow-metrics">
+                  {hoursSummary.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{number.format(value)} h</dd></div>)}
+                </dl>
+                {crossesMidnight && <p>{sv ? 'Sluttiden är nästa dag.' : 'The end time is on the next day.'}</p>}
+              </>
+            ) : <p>{sv ? 'Välj datum, start- och sluttid för att se timmarna före sparning.' : 'Choose a date, start time, and end time to preview hours before saving.'}</p>}
+          </section>
+
           {/* ── Section 3: Work Information ── */}
           <SectionLabel icon={FileText} label={t('we_work_information')} />
           <div className="work-entry-form-grid work-entry-form-grid--two" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 24px' }}>
@@ -311,7 +333,11 @@ function FormView({ form, errors, submitError, setField, onSave, onCancel, editI
 
           </div>
 
-          <SectionLabel icon={Car} label={t('we_expenditure_details')} />
+          <details ref={travelRef} className="workflow-travel">
+            <summary>
+              <Car size={17} aria-hidden="true" /> {sv ? 'Resa (valfritt)' : 'Travel (optional)'}
+              {hasTravel && <small>{sv ? 'Reseuppgifter finns' : 'Travel details entered'}</small>}
+            </summary>
           <div className="work-entry-form-grid work-entry-form-grid--two" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 24px' }}>
             <div className="form-group">
               <label>{t('exp_start_place')}</label>
@@ -370,6 +396,7 @@ function FormView({ form, errors, submitError, setField, onSave, onCancel, editI
               <FieldError message={errors.travelRemarks} />
             </div>
           </div>
+          </details>
 
         </div>
 
@@ -382,10 +409,10 @@ function FormView({ form, errors, submitError, setField, onSave, onCancel, editI
           borderRadius: '0 0 12px 12px',
         }}>
           <button className="btn btn-ghost" onClick={onCancel}>{t('btn_cancel')}</button>
-          <button className="btn btn-primary" onClick={onSave}
+          <button className="btn btn-primary" onClick={onSave} disabled={saving}
             style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
             <CheckCircle size={15} />
-            {editItem ? t('btn_save') : t('we_btn_log')}
+            {saving ? (sv ? 'Sparar…' : 'Saving…') : editItem ? t('btn_save') : t('we_btn_log')}
           </button>
         </div>
       </div>
@@ -668,15 +695,18 @@ export default function WorkEntry() {
     loadCompanies, loadProjects, loadEmployees, loadWorkEntries, loadExpenditures,
     getProjectById, getEmployeeById, getCompanyById,
   } = useApp();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
 
-  const [view,           setView]          = useState('list'); // 'list' | 'form'
+  const quickAdd = new URLSearchParams(location.search).get('new') === '1';
+  const [view,           setView]          = useState(() => quickAdd ? 'form' : 'list');
   const [editItem,       setEditItem]      = useState(null);
   const [deleteTarget,   setDeleteTarget]  = useState(null);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState(null);
-  const [form,           setForm]          = useState(EMPTY);
+  const [form,           setForm]          = useState(() => quickAdd ? { ...EMPTY, date: todayDate() } : EMPTY);
+  const savingRef = useRef(false);
+  const [saving, setSaving] = useState(false);
   const [errors,         setErrors]        = useState({});
   const [submitError,    setSubmitError]   = useState('');
   const [successMessage, setSuccessMessage] = useState('');
@@ -816,7 +846,7 @@ export default function WorkEntry() {
     const travel = expenditures.find(item => item.workEntryId === entry.id);
     setForm({
       ...EMPTY,
-      date: todayDate(),
+      date: form.date || todayDate(),
       employeeId: entry.employeeId || '',
       companyId: entry.companyId || project?.companyId || '',
       projectId: entry.projectId || '',
@@ -843,7 +873,7 @@ export default function WorkEntry() {
 
   const openAdd = () => {
     setEditItem(null);
-    setForm({ ...EMPTY });
+    setForm({ ...EMPTY, date: todayDate() });
     setRecommendation([]);
     setErrors({});
     setSubmitError('');
@@ -882,6 +912,7 @@ export default function WorkEntry() {
   };
 
   const handleSave = async () => {
+    if (savingRef.current) return;
     const e = {};
     const normalHours = form.normalHours === '' ? null : Number(form.normalHours);
     const normalOvertime = Number(form.normalOvertime || 0);
@@ -890,6 +921,8 @@ export default function WorkEntry() {
     if (!form.employeeId)                                                   e.employeeId  = t('we_err_employee');
     if (!form.projectId)                                                    e.projectId   = t('we_err_project_required');
     if (!form.startTime || !form.endTime)                                    e.hours = t('we_err_time');
+    else if (form.startTime === form.endTime) e.hours = lang === 'sv'
+      ? 'Starttid och sluttid måste vara olika.' : 'Start and end times must be different.';
     if (form.description?.trim().length > 1000)                              e.description = t('we_err_description_length');
     if (form.dailyDescription?.trim().length > 1000)                        e.dailyDescription = t('we_err_description_length');
     if (normalHours !== null && (!Number.isFinite(normalHours) || normalHours < 0 || normalHours > 24)) e.normalHours = t('we_err_normal_hours');
@@ -934,13 +967,15 @@ export default function WorkEntry() {
       hours: form.travelHours === '' ? null : Number(form.travelHours),
       remarks: form.travelRemarks.trim() || null,
     } : null;
+    savingRef.current = true;
+    setSaving(true);
     try {
       if (editItem) await updateWorkEntryWithExpenditure(editItem.id, data, travelData);
       else await addWorkEntryWithExpenditure(data, travelData);
       setSubmitError('');
       setSuccessMessage(t(editItem ? 'we_update_success' : 'we_insert_success'));
       setRecommendation([]);
-      if (editEntryId) {
+      if (editEntryId || quickAdd) {
         navigate(location.pathname, { replace: true, state: location.state });
       }
       setView('list');
@@ -955,6 +990,9 @@ export default function WorkEntry() {
       if (message.toLowerCase().includes('overlap')) {
         setOverlapAlert(message);
       }
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
   };
 
@@ -971,6 +1009,8 @@ export default function WorkEntry() {
   };
 
   const handleCancel = () => {
+    if (savingRef.current) return;
+    if (quickAdd) navigate(location.pathname, { replace: true, state: location.state });
     setRecommendation([]);
     setView('list');
     setEditItem(null);
@@ -1047,7 +1087,7 @@ export default function WorkEntry() {
           recommendationCompany={recommendationCompany}
           recommendationHours={recommendationEntry ? getWorkEntryHours(recommendationEntry).toFixed(2) : ''}
           recommendationTravel={recommendationTravel}
-          t={t}
+          saving={saving} lang={lang} t={t}
         />
         <ConfirmDeleteModal
           isOpen={!!deleteTarget}

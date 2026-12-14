@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { readAllPages } from './readAllPages';
 
 const camelToSnake = key => key.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
 const snakeToCamel = key => key.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
@@ -26,9 +27,16 @@ export function normalizeSupabaseError(error) {
 }
 
 export async function selectRows(table) {
-  const { data, error } = await supabase.from(table).select('*').order('created_at', { ascending: true });
-  if (error) throw normalizeSupabaseError(error);
-  return data.map(mapRow);
+  const rows = await readAllPages(async cursor => {
+    let query = supabase.from(table).select('*').order('id').limit(250);
+    if (cursor !== undefined) query = query.gt('id', cursor);
+    const { data, error } = await query;
+    if (error) throw normalizeSupabaseError(error);
+    return data;
+  });
+  return rows.sort((a, b) =>
+    (a.created_at || '').localeCompare(b.created_at || '') || a.id.localeCompare(b.id)
+  ).map(mapRow);
 }
 
 export async function selectPreviousWorkEntries(employeeId) {

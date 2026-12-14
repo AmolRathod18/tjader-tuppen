@@ -5042,3 +5042,42 @@ textarea:focus-visible { outline: 2px solid #91B800; outline-offset: 2px; }
   .login-card { padding-inline: 18px; }
   .login-feature-list div { padding: 6px 7px; font-size: 9px; }
 }
+
+/* Work reporting: keep these workflow controls compact on desktop and mobile. */
+.workflow-banner,
+.workflow-summary {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  margin-block-end: 18px;
+  padding: clamp(14px, 2.4vw, 22px);
+}
+.workflow-banner, .weekly-review-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+}
+.workflow-banner h2, .workflow-summary h3 { margin: 0; font-size: 1.1rem; }
+.workflow-banner p, .workflow-summary p { margin: 4px 0 0; color: var(--color-text-muted); }
+.workflow-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.workflow-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 138px), 1fr));
+  gap: 8px;
+  margin-block: 12px 0;
+}
+.workflow-metrics div { background: var(--color-bg); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+.workflow-metrics dt { color: var(--color-text-muted); font-size: .8rem; }
+.workflow-metrics dd { margin: 4px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.workflow-travel { border: 1px solid var(--color-border); border-radius: 10px; margin-top: 10px; padding: 0 16px; }
+.workflow-travel summary { padding-block: 13px; cursor: pointer; font-weight: 600; }
+.workflow-travel summary svg { vertical-align: middle; margin-inline: 4px 5px; }
+.workflow-travel summary small { color: var(--color-text-muted); margin-inline-start: 8px; }
+.workflow-summary .workflow-note { color: var(--color-text-primary); padding-block: 8px 0; font-size: .9rem; }
+#weekly-review-export { scroll-margin-top: 90px; }
+@media (max-width: 480px) {
+  .workflow-actions { width: 100%; }
+  .workflow-actions .btn { flex: 1 1 auto; justify-content: center; }
+}

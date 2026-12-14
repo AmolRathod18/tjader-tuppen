@@ -10,11 +10,11 @@ a custom backend.
 2. Apply the Supabase migrations in order, from `0001` through `0009`.
 3. Apply [`supabase/migrations/0010_database_usage_rpc.sql`](./supabase/migrations/0010_database_usage_rpc.sql)
    to enable the dashboard PostgreSQL database usage card.
-4. Apply the remaining migrations in order through
-   [`supabase/migrations/0014_feedback_realtime_notifications.sql`](./supabase/migrations/0014_feedback_realtime_notifications.sql).
+4. Apply the remaining numbered migrations in order through
+   [`supabase/migrations/0018_remove_public_account_lookup.sql`](./supabase/migrations/0018_remove_public_account_lookup.sql).
    The feedback migration permits public submissions and approved-feedback reads;
-   moderation remains restricted to authenticated admins by RLS. The latest
-   migration enables live feedback updates through Supabase Realtime.
+   moderation remains restricted to authenticated admins by RLS. Migration 0014 enables live feedback updates.
+   For an existing installation, ship the updated frontend before applying 0018: older frontends still call the retired account-lookup function.
 5. In Authentication, create the first user with an email and password. Do not
    use the old `admins.password_hash` table for authentication.
 6. Insert the matching profile as the first administrator:
@@ -66,6 +66,11 @@ The rewrite in [`vercel.json`](./vercel.json) keeps React Router routes working 
 refresh.
 
 For Deno diagnostics in VS Code, see [Edge Function editor setup](./docs/vscode-edge-functions.md).
+
+## Employee portal
+
+The optional employee self-service workflow has its own [setup and review guide](./docs/employee-portal.md).
+It does not replace the existing admin screens.
 
 ## Security and business rules
 

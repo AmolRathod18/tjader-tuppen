@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { useLanguage } from '../context/LanguageContext';
 import {
@@ -7,19 +7,15 @@ import {
   ChevronLeft, ChevronRight, ChevronDown, Filter, Clock, Users, FolderKanban,
   Pencil
 } from 'lucide-react';
-import jsPDF from 'jspdf';
 import logoUrl from '../assets/TJADERTUPPEN_Logo.jpeg';
 import { calculateShiftHours, getWorkEntryBreakdown, getWeeklyHours } from '../utils/workHours';
-import { addCalendarDays, formatIsoCalendarDate, formatIsoWeekPeriod, getIsoWeekInfo, getIsoWeekPeriodLabels } from '../utils/isoWeek';
+import { addCalendarDays, formatIsoCalendarDate, formatIsoWeekPeriod, getIsoWeekInfo, getIsoWeekPeriodLabels, stockholmDate } from '../utils/isoWeek';
 import { getDailyDescription, getWeekendNote, getWorkEntryTravelDetails, getWorkHoursColumns, mapReportEntry } from '../utils/reportEntryFields';
 import { Modal } from '../components/ui/Modal';
 import DatePicker from '../components/ui/DatePicker';
+import { summarizeWeeklyReview } from '../utils/weeklyReview';
 
 // ─── helpers ────────────────────────────────────────────────
-function todayStr() {
-  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm' }).format(new Date());
-}
-
 function sanitizeFilenamePart(value) {
   return String(value || 'Employee')
     .normalize('NFKD')
@@ -219,6 +215,7 @@ function getLogoSize(logoData, maxWidth, maxHeight) {
 }
 
 async function buildEmployeeWisePDF({ lang, title, subtitle, entries, expenditures, getProjectById, getCompanyById, getEmployeeById }) {
+  const { jsPDF } = await import('jspdf');
   const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   const PW = 297;
   const PH = 210;
@@ -464,6 +461,7 @@ async function buildEmployeeWisePDF({ lang, title, subtitle, entries, expenditur
 
 async function buildPDF({ lang, title, subtitle, entries, expenditures, getProjectById, getCompanyById, getEmployeeById }) {
   return buildEmployeeWisePDF({ lang, title, subtitle, entries, expenditures, getProjectById, getCompanyById, getEmployeeById });
+  const { jsPDF } = await import('jspdf');
   const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   const PW = 210, PH = 297, M = 12, CW = PW - M * 2;
   const now = new Date();
@@ -927,6 +925,7 @@ async function buildPDF({ lang, title, subtitle, entries, expenditures, getProje
 }
 
 async function buildEmployeeReportPDF({ lang, title, subtitle, period, groups, rangeStart, rangeEnd, getProjectById, getCompanyById, getEmployeeById }) {
+  const { jsPDF } = await import('jspdf');
   const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   const pageWidth = 297;
   const pageHeight = 210;
@@ -1505,29 +1504,40 @@ export default function Reports() {
     updateWorkEntry,
   } = useApp();
   const { lang, t } = useLanguage();
-  const navigate = useNavigate();
-  const hasLoaded = useRef(false);
+  const [reportParams, setReportParams] = useSearchParams();
+  const [reportLoad, setReportLoad] = useState('loading');
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   useEffect(() => {
-    if (hasLoaded.current) return;
-    hasLoaded.current = true;
+    let active = true;
     Promise.all([loadCompanies(), loadProjects(), loadEmployees(), loadWorkEntries(), loadExpenditures()])
-      .catch(error => console.error('Unable to load report data:', error));
-  }, []);
+      .then(() => { if (active) setReportLoad('ready'); })
+      .catch(() => { if (active) setReportLoad('error'); });
+    return () => { active = false; };
+  }, [loadAttempt]);
 
-  const [tab,            setTab]           = useState('daily');
+  const requestedTab = reportParams.get('view');
+  const tab = TABS.some(item => item.key === requestedTab) ? requestedTab : 'daily';
+  const setTab = value => setReportParams(previous => {
+    const next = new URLSearchParams(previous);
+    if (value === 'daily') next.delete('view');
+    else next.set('view', value);
+    return next;
+  });
+  const sv = lang === 'sv';
+  const reviewNumber = new Intl.NumberFormat(sv ? 'sv-SE' : 'en-GB', { maximumFractionDigits: 2 });
   const [filterEmployee, setFilterEmployee] = useState('');
   const [filterClient,   setFilterClient]   = useState('');
   const [filterProject,  setFilterProject]  = useState('');
 
   // Daily
-  const [dailyDate, setDailyDate] = useState(todayStr());
+  const [dailyDate, setDailyDate] = useState(stockholmDate());
 
   // Weekly
-  const [weekStart, setWeekStart] = useState(() => getIsoWeekInfo(todayStr()).startDate);
+  const [weekStart, setWeekStart] = useState(() => getIsoWeekInfo(stockholmDate()).startDate);
 
   // Monthly
-  const [monthYear, setMonthYear] = useState(() => todayStr().slice(0, 7));
+  const [monthYear, setMonthYear] = useState(() => stockholmDate().slice(0, 7));
 
   // Custom
   const [fromDate, setFromDate] = useState('');
@@ -1591,6 +1601,8 @@ export default function Reports() {
     (!filterProject || item.projectId === filterProject) &&
     (!filterClient || getProjectById(item.projectId)?.companyId === filterClient)
   ));
+
+  const review = tab === 'weekly' ? summarizeWeeklyReview(filtered, reportExpenditures) : null;
 
   const reportTotals = filtered.reduce((sum, entry) => {
     const hours = getWorkEntryBreakdown(entry);
@@ -1668,10 +1680,10 @@ export default function Reports() {
       });
       const safeTitle = title.replace(/\s+/g, '_');
       const filename = tab === 'weekly'
-        ? `${sanitizeFilenamePart(selectedEmployee?.name || 'All_Employees')}_WEEKLY-${String(getIsoWeekInfo(weekStart).week).padStart(2, '0')}_WORK_REPORT_${todayStr()}.pdf`
+        ? `${sanitizeFilenamePart(selectedEmployee?.name || 'All_Employees')}_WEEKLY-${String(getIsoWeekInfo(weekStart).week).padStart(2, '0')}_WORK_REPORT_${stockholmDate()}.pdf`
         : selectedEmployee
-          ? `${sanitizeFilenamePart(selectedEmployee.name)}_${safeTitle}_${todayStr()}.pdf`
-          : `TJADERTUPPEN_${safeTitle}_All_Employees_${todayStr()}.pdf`;
+          ? `${sanitizeFilenamePart(selectedEmployee.name)}_${safeTitle}_${stockholmDate()}.pdf`
+          : `TJADERTUPPEN_${safeTitle}_All_Employees_${stockholmDate()}.pdf`;
       pdf.save(filename);
     } catch (error) {
       window.alert(error.message);
@@ -1776,6 +1788,31 @@ export default function Reports() {
     ? projects.filter(p => p.companyId === editForm.companyId)
     : projects;
 
+  if (reportLoad !== 'ready') {
+    const swedish = lang === 'sv';
+    const failed = reportLoad === 'error';
+    return (
+      <section className="card">
+        <div className="card-body">
+          <h2>{t('rep_title')}</h2>
+          <p role={failed ? 'alert' : 'status'}>
+            {failed
+              ? swedish ? 'Rapportdata kunde inte läsas in. Försök igen innan du exporterar.' : 'Report data could not be loaded. Try again before exporting.'
+              : swedish ? 'Läser in rapportdata…' : 'Loading report data…'}
+          </p>
+          {failed && (
+            <button type="button" className="btn btn-primary" onClick={() => {
+              setReportLoad('loading');
+              setLoadAttempt(value => value + 1);
+            }}>
+              {swedish ? 'Försök igen' : 'Try again'}
+            </button>
+          )}
+        </div>
+      </section>
+    );
+  }
+
   const LabelStyle = { fontSize: 11, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', marginBottom: 6 };
 
   return (
@@ -1798,6 +1835,7 @@ export default function Reports() {
             onClick={() => setTab(key)}
             className={`btn btn-sm ${tab === key ? 'btn-primary' : 'btn-ghost'}`}
             style={{ borderRadius: 0, border: 'none', padding: '10px 22px', fontSize: 13 }}
+            aria-pressed={tab === key}
           >
             <Icon size={14} /> {t(labelKey)}
           </button>
@@ -1937,6 +1975,32 @@ export default function Reports() {
         </div>
       </div>
 
+      {review && (
+        <section className="workflow-summary weekly-review" aria-labelledby="weekly-review-title">
+          <div className="weekly-review-heading">
+            <div>
+              <h3 id="weekly-review-title">{sv ? 'Granska veckans rapport' : 'Review the weekly report'}</h3>
+              <p>{weekLabel(weekStart, t('ui_locale'), lang)} · {reportScope}</p>
+            </div>
+            <a href="#weekly-review-export" className="btn btn-outline">
+              {sv ? 'Till export' : 'Go to export'} <Download size={15} aria-hidden="true" />
+            </a>
+          </div>
+          <dl className="workflow-metrics">
+            <div><dt>{sv ? 'Arbetstid totalt' : 'Total work hours'}</dt><dd>{reviewNumber.format(review.totalHours)} h</dd></div>
+            <div><dt>{t('rep_normal_short')}</dt><dd>{reviewNumber.format(review.normalHours)} h</dd></div>
+            <div><dt>{t('rep_normal_ot')}</dt><dd>{reviewNumber.format(review.normalOvertime)} h</dd></div>
+            <div><dt>{t('rep_weekend_ot')}</dt><dd>{reviewNumber.format(review.weekendOvertime)} h</dd></div>
+            <div><dt>{sv ? 'Restid och körsträcka' : 'Travel time and distance'}</dt><dd>{reviewNumber.format(review.travelHours)} h · {reviewNumber.format(review.kilometers)} km</dd></div>
+          </dl>
+          {review.missingDescriptions > 0 && <p className="workflow-note">
+            {sv ? `Arbetsposter utan arbetsbeskrivning: ${review.missingDescriptions}. Kontrollera dem före export.`
+                : `Entries without a work description: ${review.missingDescriptions}. Review them before exporting.`}
+          </p>}
+          {review.entries === 0 && <p>{sv ? 'Inga arbetsposter för vald vecka och valda filter.' : 'No work entries match this week and the selected filters.'}</p>}
+        </section>
+      )}
+
       {/* ── Entries Table ── */}
       <div className="card report-entries-card">
         <div className="card-header">
@@ -2072,7 +2136,7 @@ export default function Reports() {
           </div>
         )}
       </div>
-      <div className="report-actions-bottom">
+      <div className="report-actions-bottom" id="weekly-review-export" tabIndex={-1}>
         <button className="btn btn-outline" onClick={handlePreviewPDF}>
           <FileText size={15} /> {t('rep_preview')}
         </button>

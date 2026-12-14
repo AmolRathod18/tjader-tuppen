@@ -1,0 +1,76 @@
+.login-role-picker {
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  border: 0;
+}
+.login-role-picker legend {
+  padding: 0;
+  margin-bottom: 7px;
+  color: #e0e5dc;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+.login-role-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 12px;
+  background: rgba(255,255,255,.045);
+}
+.login-role-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 6px;
+  border-radius: 8px;
+  color: #ebeee8;
+  background: transparent;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.login-role-option input[type="radio"] {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  min-height: 0;
+  padding: 0;
+  opacity: 0;
+}
+.login-role-option:has(input:checked) { background: #d6f000; color: #1a2013; }
+.login-role-option:has(input:focus-visible) { outline: 2px solid #eaff4c; outline-offset: 1px; }
+.login-role-option:has(input:disabled) { cursor: default; opacity: .7; }
+.login-role-option svg { flex-shrink: 0; }
+.login-inline-reset { padding: 0; border: 0; background: transparent; text-align: start; font: inherit; cursor: pointer; }
+.login-inline-reset:disabled { opacity: .65; cursor: default; }
+/* Keep the controls in place across roles, requests and inline feedback. */
+.login-page--shared .login-card { animation: none; min-inline-size: 0; }
+.login-page--shared .login-intro > picture { position: absolute; inset: 0; }
+.login-page--shared .login-role-picker { margin-block-end: 15px; }
+.login-page--shared .auth-actions-row { margin-top: 0; min-block-size: 24px; }
+.login-page--shared .auth-actions-row .auth-link {
+  font-size: .8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.login-page--shared .login-submit:hover { transform: none; }
+.login-feedback {
+  display: grid;
+  margin-block-start: 8px;
+  color: #d8e6cd;
+  font-size: .8125rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.login-feedback > p,
+.login-feedback-sizer > span { grid-area: 1 / 1; margin: 0; }
+.login-feedback-sizer { display: grid; visibility: hidden; }
+.login-feedback .login-feedback-error { color: #ffb9ad; }
+.login-page--shared .login-footer { margin-block-start: 8px; }

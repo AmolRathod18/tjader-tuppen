@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { getWorkEntryHours } from '../utils/workHours';
 import { supabase } from '../lib/supabase';
 import {
@@ -14,7 +14,6 @@ import {
 const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
-  const initRef = useRef(false);
   const [auth, setAuthState] = useState({ isAuthenticated: false, loading: true, user: null, session: null });
   const [companies, setCompanies] = useState([]);
   const [projects, setProjects] = useState([]);
@@ -23,63 +22,57 @@ export function AppProvider({ children }) {
   const [expenditures, setExpenditures] = useState([]);
 
   useEffect(() => {
-    if (initRef.current) return;
-    initRef.current = true;
-
     let mounted = true;
-    const applySession = async (session) => {
+    let generation = 0;
+    let pending;
+
+    const scheduleSession = (session) => {
+      const current = ++generation;
+      clearTimeout(pending);
       if (!session?.user) {
-        if (mounted) setAuthState({ isAuthenticated: false, loading: false, user: null, session: null });
-        return;
-      }
-
-      let profile = null;
-      let profileError = null;
-
-      try {
-        const { data, error } = await supabase
-          .from('admin_profiles')
-          .select('id, username, email, role, created_at, updated_at')
-          .eq('id', session.user.id)
-          .maybeSingle();
-
-        profile = data;
-        profileError = error;
-      } catch (error) {
-        profileError = error;
-      }
-
-      if (!mounted) return;
-
-      const hasValidAdminProfile = Boolean(profile && profile.role === 'admin');
-
-      if (profile && !hasValidAdminProfile) {
-        await supabase.auth.signOut();
         setAuthState({ isAuthenticated: false, loading: false, user: null, session: null });
         return;
       }
 
-      if (profileError && !profile) {
+      setAuthState(previous => previous.user?.id === session.user.id
+        ? previous
+        : { isAuthenticated: false, loading: true, user: null, session: null });
+
+      // Do not await another Supabase call from inside its auth callback.
+      pending = setTimeout(async () => {
+        let profile;
+        try {
+          const { data, error } = await supabase
+            .from('admin_profiles')
+            .select('id, username, email, role, created_at, updated_at')
+            .eq('id', session.user.id)
+            .maybeSingle();
+          if (!error) profile = data;
+        } catch {
+          // Treat an unavailable role check as unverified, never as admin.
+        }
+
+        if (!mounted || current !== generation) return;
+        if (profile?.role !== 'admin') {
+          setAuthState({ isAuthenticated: false, loading: false, user: null, session: null });
+          return;
+        }
+
         setAuthState({
           isAuthenticated: true,
           loading: false,
-          user: { ...session.user },
+          user: { ...session.user, ...mapRow(profile) },
           session,
         });
-        return;
-      }
-
-      setAuthState({
-        isAuthenticated: true,
-        loading: false,
-        user: { ...session.user, ...(profile ? mapRow(profile) : {}) },
-        session,
-      });
+      }, 0);
     };
-    supabase.auth.getSession().then(({ data: { session } }) => applySession(session));
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => applySession(session));
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (mounted) scheduleSession(session);
+    });
     return () => {
       mounted = false;
+      clearTimeout(pending);
       subscription.unsubscribe();
     };
   }, []);

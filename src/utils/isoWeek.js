@@ -1,3 +1,11 @@
+const stockholmDateFormatter = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Europe/Stockholm', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+
+export function stockholmDate(instant = new Date()) {
+  return stockholmDateFormatter.format(instant);
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_MS = 7 * DAY_MS;
 

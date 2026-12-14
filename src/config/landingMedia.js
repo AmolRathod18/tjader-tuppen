@@ -24,6 +24,9 @@ const images = {
   craneAtSunset: companyImage('Worker Overlooking Crane at Sunset.png'),
 };
 
+// Keep people, tools and branded vehicles in frame when cards crop a photo.
+export const serviceImageFocus = ['50% 75%', '50% 62%', '53% 66%', '50% 67%', '50% 64%', '50% 62%'];
+
 export const landingMedia = {
   company: {
     worker: images.industrialWorker,

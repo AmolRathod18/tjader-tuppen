@@ -23,8 +23,7 @@ import PublicSiteHeader from '../components/layout/PublicSiteHeader';
 import PublicImageViewer from '../components/layout/PublicImageViewer';
 import ApprovedFeedback from '../components/feedback/ApprovedFeedback';
 import OptimizedImage from '../components/ui/OptimizedImage';
-import { getOptimizedImageUrl } from '../utils/imageSources';
-import { landingMedia } from '../config/landingMedia';
+import { landingMedia, serviceImageFocus } from '../config/landingMedia';
 import { useLanguage } from '../context/LanguageContext';
 import './Home.css';
 
@@ -106,8 +105,10 @@ export default function Home() {
 
     const handleGalleryKeys = event => {
       if (event.key === 'ArrowRight') {
+        event.preventDefault();
         setSelectedServiceIndex(index => (index + 1) % services.length);
       } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
         setSelectedServiceIndex(index => (index - 1 + services.length) % services.length);
       } else if (event.key === 'Escape') {
         event.preventDefault();
@@ -214,6 +215,7 @@ export default function Home() {
             <article className="tj-service" key={number}>
               <button
                 className="tj-service-image"
+                style={{ '--media-focus': serviceImageFocus[index] }}
                 type="button"
                 onClick={() => setSelectedServiceIndex(index)}
                 aria-label={tp(`View ${title} image`)}
@@ -247,20 +249,25 @@ export default function Home() {
           }}
         >
           <div className="tj-service-lightbox-content">
-            <div
-              className="tj-service-lightbox-stage"
-              style={{ '--service-photo': `url("${getOptimizedImageUrl(landingMedia.services[selectedServiceIndex])}")` }}
-            >
+            <button
+              className="tj-service-lightbox-close"
+              type="button"
+              onClick={() => serviceImageDialogRef.current?.close()}
+              aria-label={tp('Close image gallery')}
+            ><X size={19} aria-hidden="true" /></button>
+            <div className="tj-service-lightbox-stage">
               <div className="tj-service-lightbox-topline">
                 <span>{tp('Tjädertuppen · Service gallery')}</span>
                 <span>{String(selectedServiceIndex + 1).padStart(2, '0')} / {String(services.length).padStart(2, '0')}</span>
               </div>
-              <OptimizedImage
-                src={landingMedia.services[selectedServiceIndex]}
-                alt={tp(`${services[selectedServiceIndex].title} service`)}
-                loading="eager"
-                sizes="(max-width: 760px) 100vw, 72vw"
-              />
+              <div className="tj-gallery-media">
+                <OptimizedImage
+                  src={landingMedia.services[selectedServiceIndex]}
+                  alt={tp(`${services[selectedServiceIndex].title} service`)}
+                  loading="eager"
+                  sizes="(max-width: 760px) 86vw, (max-width: 1440px) 65vw, 900px"
+                />
+              </div>
               <button
                 className="tj-service-lightbox-arrow is-previous"
                 type="button"
@@ -279,20 +286,9 @@ export default function Home() {
               </button>
             </div>
             <aside className="tj-service-lightbox-details">
-              <button
-                className="tj-service-lightbox-close"
-                type="button"
-                onClick={() => serviceImageDialogRef.current?.close()}
-                aria-label={tp('Close image gallery')}
-              >
-                <X size={19} />
-              </button>
               <p className="tj-service-lightbox-eyebrow">{tp('What we do')} <span /> {services[selectedServiceIndex].number}</p>
               <h2>{tp(services[selectedServiceIndex].title)}</h2>
               <p className="tj-service-lightbox-description">{tp(services[selectedServiceIndex].text)}</p>
-              <div className="tj-service-lightbox-progress" aria-hidden="true">
-                <span style={{ width: `${((selectedServiceIndex + 1) / services.length) * 100}%` }} />
-              </div>
               <p className="tj-service-lightbox-hint">{tp('Explore our services')}</p>
               <div className="tj-service-lightbox-thumbnails" aria-label={tp('Choose a service image')}>
                 {services.map((service, index) => (
@@ -304,12 +300,10 @@ export default function Home() {
                     aria-label={tp(`Show ${service.title} image`)}
                     aria-current={index === selectedServiceIndex ? 'true' : undefined}
                   >
-                    <OptimizedImage
-                      src={landingMedia.services[index]}
-                      alt=""
-                      sizes="100px"
-                    />
-                    <span>{tp(service.title)}</span>
+                    <span className="tj-service-lightbox-thumb" style={{ '--media-focus': serviceImageFocus[index] }}>
+                      <OptimizedImage src={landingMedia.services[index]} alt="" sizes="70px" />
+                    </span>
+                    <span className="tj-service-lightbox-thumb-label">{tp(service.title)}</span>
                   </button>
                 ))}
               </div>

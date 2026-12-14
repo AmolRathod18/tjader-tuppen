@@ -2,14 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import OptimizedImage from '../ui/OptimizedImage';
-import { getOptimizedImageUrl } from '../../utils/imageSources';
 import './PublicImageViewer.css';
 
 function isViewableImage(image) {
   return Boolean(
-    image &&
+    image?.alt?.trim() &&
     image.closest('.tj-landing') &&
-    !image.closest('.tj-public-image-viewer, .tj-service-lightbox, .public-nav-mark, .tj-service-image, a, [aria-hidden="true"]'),
+    !image.closest('.tj-public-image-viewer, .tj-service-lightbox, .public-nav-mark, .tj-service-image, button, a, [aria-hidden="true"]'),
   );
 }
 
@@ -33,8 +32,10 @@ export default function PublicImageViewer() {
 
     const handleNavigation = event => {
       if (event.key === 'ArrowRight') {
+        event.preventDefault();
         setActiveIndex(index => (index + 1) % images.length);
       } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
         setActiveIndex(index => (index - 1 + images.length) % images.length);
       } else if (event.key === 'Escape') {
         event.preventDefault();
@@ -136,16 +137,15 @@ export default function PublicImageViewer() {
     >
       {activeImage && (
         <div className="tj-public-image-viewer-content">
-          <div
-            className="tj-public-image-viewer-stage"
-            style={{ '--viewer-photo': `url("${getOptimizedImageUrl(activeImage.src)}")` }}
-          >
-            <OptimizedImage
-              src={activeImage.src}
-              alt={activeImage.alt}
-              loading="eager"
-              sizes="(max-width: 760px) 100vw, 80vw"
-            />
+          <div className="tj-public-image-viewer-stage">
+            <div className="tj-gallery-media">
+              <OptimizedImage
+                src={activeImage.src}
+                alt={activeImage.alt}
+                loading="eager"
+                sizes="(max-width: 760px) 88vw, (max-width: 1250px) 88vw, 1050px"
+              />
+            </div>
             <button
               className="tj-public-image-viewer-navigation is-previous"
               type="button"

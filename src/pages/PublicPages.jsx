@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import OptimizedImage from '../components/ui/OptimizedImage';
-import { landingMedia } from '../config/landingMedia';
+import { landingMedia, serviceImageFocus } from '../config/landingMedia';
 import { useLanguage } from '../context/LanguageContext';
 import { publicProjects, publicServices } from '../config/publicCatalog';
 
@@ -181,8 +181,8 @@ export function ServicesPage() {
       <section className="tj-public-services tj-section" data-header-theme="light">
         {services.map(({ number, title, description, image, icon: Icon }) => (
           <article className="tj-public-service" key={number}>
-            <div className="tj-public-service-photo">
-              <OptimizedImage src={image} alt="" sizes="(max-width: 760px) 100vw, 50vw" />
+            <div className="tj-public-service-photo" style={{ '--media-focus': serviceImageFocus[Number(number) - 1] }}>
+              <OptimizedImage src={image} alt={tp(title)} sizes="(max-width: 760px) 100vw, 50vw" />
             </div>
             <div className="tj-public-service-copy">
               <span className="tj-public-service-number">{number}</span>

@@ -139,3 +139,9 @@
   .employee-dashboard .workflow-actions { width: 100%; }
   .employee-dashboard .workflow-actions .btn { flex: 1 1 auto; justify-content: center; }
 }
+/* Keep the dashboard portrait larger without changing account-menu avatars. */
+.employee-dashboard .workflow-banner .employee-picture {
+  width: clamp(64px, 7vw, 76px);
+  height: clamp(64px, 7vw, 76px);
+  border-radius: 12px;
+}

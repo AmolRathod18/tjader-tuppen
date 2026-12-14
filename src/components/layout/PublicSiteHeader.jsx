@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
-import PublicNavbar from './PublicNavbar';
+import PublicNavbar, { PublicNavActions } from './PublicNavbar';
 import { useLanguage } from '../../context/LanguageContext';
 import { publicProjects, publicServices } from '../../config/publicCatalog';
 import OptimizedImage from '../ui/OptimizedImage';
@@ -21,6 +21,8 @@ export default function PublicSiteHeader({ variant = 'page' }) {
   const [openDropdown, setOpenDropdown] = useState('');
   const [theme, setTheme] = useState('dark');
   const headerRef = useRef(null);
+  const toggleRef = useRef(null);
+  const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 900px)').matches);
   const isHero = variant === 'hero';
 
   useEffect(() => {
@@ -46,8 +48,22 @@ export default function PublicSiteHeader({ variant = 'page' }) {
   }, []);
 
   useEffect(() => {
+    const query = window.matchMedia('(max-width: 900px)');
+    const sync = event => setCompact(event.matches);
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, []);
+
+  const closeMenu = () => {
+    setOpenDropdown('');
+    setMenuOpen(false);
+  };
+
+  useEffect(() => {
     const closeOnEscape = event => {
       if (event.key === 'Escape') {
+        if (toggleRef.current?.getAttribute('aria-expanded') === 'true' &&
+            headerRef.current?.contains(document.activeElement)) toggleRef.current.focus();
         setOpenDropdown('');
         setMenuOpen(false);
       }
@@ -94,16 +110,17 @@ export default function PublicSiteHeader({ variant = 'page' }) {
       ref={headerRef}
       className={`tj-hero-header${isHero ? ' tj-home-header' : ' tj-page-header'} tj-header-theme-${theme}`}
     >
-      <PublicNavbar />
+      <PublicNavbar hideActions={compact} onBrandClick={closeMenu} />
       <button
+        ref={toggleRef}
         className="tj-menu-toggle"
         aria-controls="tj-main-navigation"
         type="button"
         aria-label={tp(menuOpen ? 'Close navigation' : 'Open navigation')}
         aria-expanded={menuOpen}
-        onClick={() => setMenuOpen(open => !open)}
+        onClick={() => { setOpenDropdown(''); setMenuOpen(open => !open); }}
       >
-        {menuOpen ? <X size={20} /> : <Menu size={20} />}
+        {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
       </button>
       <nav
         id="tj-main-navigation"
@@ -123,10 +140,10 @@ export default function PublicSiteHeader({ variant = 'page' }) {
                   if (event.key === 'Escape') setOpenDropdown('');
                 }}
                 onMouseEnter={() => {
-                  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) setOpenDropdown(label);
+                  if (!compact && window.matchMedia('(hover: hover) and (pointer: fine)').matches) setOpenDropdown(label);
                 }}
                 onMouseLeave={() => {
-                  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) setOpenDropdown('');
+                  if (!compact && window.matchMedia('(hover: hover) and (pointer: fine)').matches) setOpenDropdown('');
                 }}
               >
                 <button
@@ -137,7 +154,7 @@ export default function PublicSiteHeader({ variant = 'page' }) {
                   aria-haspopup="true"
                   aria-expanded={expanded}
                   onClick={() => {
-                    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+                    const canHover = !compact && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
                     setOpenDropdown(current => (
                       canHover || current !== label ? label : ''
                     ));
@@ -198,6 +215,7 @@ export default function PublicSiteHeader({ variant = 'page' }) {
             </NavLink>
           );
         })}
+        {compact && <PublicNavActions inMenu onNavigate={closeMenu} onFeedbackOpen={closeMenu} />}
       </nav>
     </header>
   );

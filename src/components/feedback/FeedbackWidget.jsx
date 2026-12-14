@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { MessageSquareText, Star } from 'lucide-react';
 import { Modal } from '../ui/Modal';
 import { useLanguage } from '../../context/LanguageContext';
 import { supabase } from '../../lib/supabase';
 import './Feedback.css';
 
-export default function FeedbackWidget() {
+export default function FeedbackWidget({ onOpen } = {}) {
   const { tp } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState('');
@@ -71,12 +72,13 @@ export default function FeedbackWidget() {
         onClick={() => {
           setError('');
           setIsOpen(true);
+          onOpen?.();
         }}
       >
         <MessageSquareText size={16} />
         <span>{tp('Feedback')}</span>
       </button>
-      {success && <div className="feedback-toast" role="status">{success}</div>}
+      {success && createPortal(<div className="feedback-toast" role="status">{success}</div>, document.body)}
       <Modal
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}

@@ -13,6 +13,8 @@ const swedish = {
   'Footer navigation': 'Sidfotsmeny',
   'Back to top': 'Tillbaka till toppen',
   'Back to home': 'Tillbaka till startsidan',
+  'Sign in': 'Logga in',
+  Language: 'Språk',
   'Admin login': 'Administratörsinloggning',
   'Management System': 'Ledningssystem',
   'Swedish welding & industrial services': 'Svensk svetsning och industritjänster',

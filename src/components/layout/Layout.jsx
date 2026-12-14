@@ -5,7 +5,7 @@ import Sidebar from './Sidebar';
 import Header from './Header';
 import Footer from './Footer';
 
-export default function Layout({ children }) {
+export default function Layout({ children, employee }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(
@@ -60,6 +60,7 @@ export default function Layout({ children }) {
   return (
     <div className={`app-layout${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
       <Sidebar
+        employee={employee}
         mobileOpen={mobileNavOpen}
         collapsed={sidebarCollapsed && !isMobileViewport}
         onExpand={() => setSidebarCollapsed(false)}
@@ -75,6 +76,7 @@ export default function Layout({ children }) {
       )}
       <div className="main-content">
         <Header
+          employee={employee}
           mobileNavOpen={mobileNavOpen}
           sidebarCollapsed={sidebarCollapsed}
           onMenuToggle={handleMenuToggle}

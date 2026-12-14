@@ -11,6 +11,7 @@ import {
 import { getWorkEntryBreakdown, getWorkEntryHours } from '../utils/workHours';
 import DatePicker from '../components/ui/DatePicker';
 import OptimizedImage from '../components/ui/OptimizedImage';
+import { EmployeePhotoUpload, useEmployeePhoto } from '../components/ui/EmployeePhoto';
 
 const EMPTY_FORM = {
   name: '', empId: '', role: '', phone: '', email: '', status: 'Active',
@@ -57,6 +58,7 @@ export default function Employees() {
   const [editItem,      setEditItem]      = useState(null);
   const [deleteTarget,  setDeleteTarget]  = useState(null);
   const [profileEmployee, setProfileEmployee] = useState(null);
+  const privatePhoto = useEmployeePhoto({ employeeId: profileEmployee?.id });
   const [entryDeleteTarget, setEntryDeleteTarget] = useState(null);
   const [entryDeleteError, setEntryDeleteError] = useState('');
   const [clearHistoryOpen, setClearHistoryOpen] = useState(false);
@@ -333,7 +335,7 @@ export default function Employees() {
           <div className="employee-profile">
             <div className="employee-profile-hero">
               <div className="employee-profile-avatar">
-                {profileEmployee.photo || profileEmployee.photoUrl
+                {privatePhoto.url ? <img src={privatePhoto.url} alt="" /> : profileEmployee.photo || profileEmployee.photoUrl
                   ? <OptimizedImage src={profileEmployee.photo || profileEmployee.photoUrl} alt={profileEmployee.name} loading="eager" />
                   : getInitials(profileEmployee.name)}
               </div>
@@ -348,7 +350,8 @@ export default function Employees() {
               </div>
             </div>
 
-            <div className="employee-profile-grid">
+            <div className='employee-admin-photo-tools'><EmployeePhotoUpload key={privatePhoto.path} {...privatePhoto} /></div>
+            <div className='employee-profile-grid'>
               <section className="employee-profile-section">
                 <div className="employee-profile-section-title"><Users size={16} /><h4>{t('emp_contact_employment')}</h4></div>
                 <div className="employee-profile-details">

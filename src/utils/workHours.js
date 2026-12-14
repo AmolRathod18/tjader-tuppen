@@ -1,4 +1,4 @@
-import { addCalendarDays, getIsoWeekInfo } from './isoWeek';
+import { addCalendarDays, getIsoWeekInfo } from './isoWeek.js';
 
 export function calculateShiftHours(startTime, endTime) {
   if (!startTime || !endTime) return null;

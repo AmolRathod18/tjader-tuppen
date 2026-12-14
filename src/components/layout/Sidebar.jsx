@@ -15,13 +15,14 @@ const NAV_ITEMS = [
   { to: '/companies',   icon: Building2,        labelKey: 'nav_companies'   },
   { to: '/admin/projects', icon: FolderKanban,  labelKey: 'nav_projects'    },
   { to: '/employees',   icon: Users,            labelKey: 'nav_employees'   },
+  { to: '/admin/employee-portal', icon: ClipboardList, labelKey: 'nav_employee_portal' },
   { to: '/work-entry',  icon: ClipboardList,    labelKey: 'nav_work_entry'  },
   { to: '/reports',     icon: BarChart3,        labelKey: 'nav_reports'     },
   { to: '/feedback',    icon: MessageSquareText, labelKey: 'nav_feedback', badge: true },
   { to: '/settings',    icon: Settings,      labelKey: 'nav_settings'    },
 ];
 
-export default function Sidebar({ mobileOpen, collapsed, onExpand, onNavigate }) {
+export default function Sidebar({ mobileOpen, collapsed, onExpand, onNavigate, employee }) {
   const { t } = useLanguage();
   const { auth, logout } = useApp();
   const location = useLocation();
@@ -29,12 +30,12 @@ export default function Sidebar({ mobileOpen, collapsed, onExpand, onNavigate })
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [profileMenuPosition, setProfileMenuPosition] = useState({ left: 0, bottom: 0 });
   const profileMenuRef = useRef(null);
-  const adminName = auth.user?.username || t('ui_administrator');
-  const adminEmail = auth.user?.email || 'admin@tjadertuppen.se';
-  const adminInitials = adminName.slice(0, 2).toUpperCase();
+  const displayName = employee ? (employee.name || employee.role) : (auth.user?.username || t('ui_administrator'));
+  const displayEmail = employee ? (employee.email || '') : (auth.user?.email || 'admin@tjadertuppen.se');
+  const initials = displayName.slice(0, 2).toUpperCase();
 
   useEffect(() => {
-    if (!auth.isAuthenticated) return undefined;
+    if (employee || !auth.isAuthenticated) return undefined;
     let active = true;
     const loadUnreadCount = async () => {
       const { count, error } = await supabase
@@ -59,7 +60,7 @@ export default function Sidebar({ mobileOpen, collapsed, onExpand, onNavigate })
       window.removeEventListener('focus', refreshUnreadCount);
       window.clearInterval(interval);
     };
-  }, [auth.isAuthenticated, location.pathname]);
+  }, [Boolean(employee), auth.isAuthenticated, location.pathname]);
 
   useEffect(() => {
     if (!profileMenuOpen) return undefined;
@@ -96,6 +97,7 @@ export default function Sidebar({ mobileOpen, collapsed, onExpand, onNavigate })
     event.preventDefault();
     event.stopPropagation();
     setProfileMenuOpen(false);
+    if (employee) { employee.onLogout(); return; }
     logout();
     window.location.assign(`${window.location.origin}/login`);
   };
@@ -125,18 +127,18 @@ export default function Sidebar({ mobileOpen, collapsed, onExpand, onNavigate })
         <span className="sidebar-role-dot" />
         <span className="sidebar-flag" aria-hidden="true"><span /></span>
         <span className="sidebar-role-label">
-          {t('ui_administrator')}
+          {employee?.role || t('ui_administrator')}
         </span>
       </div>
 
       {/* Nav */}
       <nav className="sidebar-nav">
         <span className="sidebar-section-label">{t('menu')}</span>
-        {NAV_ITEMS.map(({ to, icon: Icon, labelKey, badge }) => (
-          <NavLink key={to} to={to} title={t(labelKey)} onClick={onNavigate}
+        {(employee?.items || NAV_ITEMS).map(({ to, icon: Icon, labelKey, label, badge }) => (
+          <NavLink key={to} to={to} title={label || t(labelKey)} onClick={onNavigate}
             className={({ isActive }) => `sidebar-link${isActive ? ' active' : ''}`}>
             <Icon size={18} className="link-icon" />
-            <span className="sidebar-link-label">{t(labelKey)}</span>
+            <span className="sidebar-link-label">{label || t(labelKey)}</span>
             {badge && unreadFeedbackCount > 0 && (
               <span className="sidebar-feedback-badge" aria-label={t('feedback_unread_count', [unreadFeedbackCount])}>
                 {unreadFeedbackCount > 99 ? '99+' : unreadFeedbackCount}
@@ -160,31 +162,31 @@ export default function Sidebar({ mobileOpen, collapsed, onExpand, onNavigate })
               }}
             >
               <div className="sidebar-profile-menu-header">
-                <div className="sidebar-avatar">{adminInitials}</div>
+                <div className="sidebar-avatar">{employee?.avatarUrl ? <img src={employee.avatarUrl} alt="" /> : initials}</div>
                 <div className="sidebar-profile-menu-identity">
-                  <p>{adminName}</p>
-                  <span>{adminEmail}</span>
+                  <p>{displayName}</p>
+                  <span>{displayEmail}</span>
                 </div>
               </div>
               <div className="sidebar-profile-menu-divider" />
               <Link
                 className="sidebar-profile-menu-item"
-                to="/settings#admin-profile"
+                to={employee ? "/employee/profile" : "/settings#admin-profile"}
                 role="menuitem"
-                onClick={() => setProfileMenuOpen(false)}
+                onClick={() => { setProfileMenuOpen(false); onNavigate(); }}
               >
                 <UserRound size={16} />
                 <span>{t('profile_menu_profile')}</span>
               </Link>
-              <Link
+              {!employee && <Link
                 className="sidebar-profile-menu-item"
                 to="/settings"
                 role="menuitem"
-                onClick={() => setProfileMenuOpen(false)}
+                onClick={() => { setProfileMenuOpen(false); onNavigate(); }}
               >
                 <Settings size={16} />
                 <span>{t('nav_settings')}</span>
-              </Link>
+              </Link>}
               <button
                 type="button"
                 className="sidebar-profile-menu-item is-logout"
@@ -201,13 +203,13 @@ export default function Sidebar({ mobileOpen, collapsed, onExpand, onNavigate })
             className="sidebar-user"
             aria-haspopup="menu"
             aria-expanded={profileMenuOpen}
-            aria-label={t('profile_menu_open', [adminName])}
+            aria-label={employee ? employee.profile : t('profile_menu_open', [displayName])}
             onClick={() => setProfileMenuOpen(open => !open)}
           >
-            <div className="sidebar-avatar">{adminInitials}</div>
+            <div className="sidebar-avatar">{employee?.avatarUrl ? <img src={employee.avatarUrl} alt="" /> : initials}</div>
             <div className="sidebar-user-info">
-              <p>{adminName}</p>
-              <span>{adminEmail}</span>
+              <p>{displayName}</p>
+              <span>{displayEmail}</span>
             </div>
           </button>
         </div>

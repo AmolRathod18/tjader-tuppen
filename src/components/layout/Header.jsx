@@ -17,7 +17,7 @@ const PAGE_KEYS = {
   '/settings': { title: 'page_settings', subtitle: 'page_settings_sub' },
 };
 
-export default function Header({ mobileNavOpen, sidebarCollapsed, onMenuToggle }) {
+export default function Header({ mobileNavOpen, sidebarCollapsed, onMenuToggle, employee }) {
   const { pathname } = useLocation();
   const { lang, setLang, t } = useLanguage();
   const { auth } = useApp();
@@ -30,7 +30,7 @@ export default function Header({ mobileNavOpen, sidebarCollapsed, onMenuToggle }
   const keys = PAGE_KEYS[pathname] || { title: 'page_dashboard', subtitle: '' };
 
   useEffect(() => {
-    if (!auth.isAuthenticated || auth.user?.role !== 'admin') return undefined;
+    if (employee || !auth.isAuthenticated || auth.user?.role !== 'admin') return undefined;
     let active = true;
     const loadNotifications = async () => {
       const [unreadResult, recentResult] = await Promise.all([
@@ -77,7 +77,7 @@ export default function Header({ mobileNavOpen, sidebarCollapsed, onMenuToggle }
       window.removeEventListener('focus', loadNotifications);
       supabase.removeChannel(channel);
     };
-  }, [auth.isAuthenticated, auth.user?.role, t]);
+  }, [Boolean(employee), auth.isAuthenticated, auth.user?.role, t]);
 
   useEffect(() => {
     if (!notificationsOpen) return undefined;
@@ -114,8 +114,8 @@ export default function Header({ mobileNavOpen, sidebarCollapsed, onMenuToggle }
           <Menu size={20} aria-hidden="true" />
         </button>
         <div className="header-title-group">
-          <h1>{t(keys.title)}</h1>
-          {keys.subtitle && <p>{t(keys.subtitle)}</p>}
+          <h1>{employee ? employee.title : t(keys.title)}</h1>
+          {employee ? (employee.subtitle && <p>{employee.subtitle}</p>) : (keys.subtitle && <p>{t(keys.subtitle)}</p>)}
         </div>
       </div>
       <div className="header-right">
@@ -158,7 +158,7 @@ export default function Header({ mobileNavOpen, sidebarCollapsed, onMenuToggle }
           </button>
         </div>
 
-        {auth.user?.role === 'admin' && <div className="header-notifications" ref={notificationRef}>
+        {!employee && auth.user?.role === 'admin' && <div className="header-notifications" ref={notificationRef}>
           <button
             className="btn btn-ghost btn-icon header-notifications-trigger"
             type="button"

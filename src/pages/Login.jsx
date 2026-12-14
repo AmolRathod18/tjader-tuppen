@@ -1,17 +1,41 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { supabase } from '../lib/supabase';
-import { normalizeSupabaseError } from '../utils/supabaseData';
-import { LockKeyhole, AlertCircle, ArrowRight, CheckCircle2, Clock3, Eye, EyeOff, ShieldCheck, UserRound } from 'lucide-react';
+import { LockKeyhole, ArrowRight, CheckCircle2, Clock3, Eye, EyeOff, ShieldCheck, UserRound } from 'lucide-react';
 import logo from '../assets/TJADERTUPPEN_Logo.jpeg';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import { landingMedia } from '../config/landingMedia';
 import OptimizedImage from '../components/ui/OptimizedImage';
+import { signInForRole } from '../lib/roleSignIn';
+import './LoginRoles.css';
+
+const roleCopy = {
+  en: {
+    as: 'Sign in as', admin: 'Admin', employee: 'Employee',
+    title: 'Sign in', intro: 'Choose your role to access your workspace.',
+    submit: 'Sign in', forgot: 'Forgot password?', email: 'Enter a valid email address.',
+    password: 'Enter your password.', show: 'Show password', hide: 'Hide password',
+    failed: 'Unable to sign in for this role. Check your email, password and selected role.',
+    reset: 'If the account is eligible, a reset link will be sent to that email.',
+  },
+  sv: {
+    as: 'Logga in som', admin: 'Admin', employee: 'Anställd',
+    title: 'Logga in', intro: 'Välj din roll för att öppna din arbetsyta.',
+    submit: 'Logga in', forgot: 'Glömt lösenordet?', email: 'Ange en giltig e-postadress.',
+    password: 'Ange ditt lösenord.', show: 'Visa lösenord', hide: 'Dölj lösenord',
+    failed: 'Det gick inte att logga in för den valda rollen. Kontrollera e-postadress, lösenord och roll.',
+    reset: 'Om kontot kan återställas skickas en återställningslänk till e-postadressen.',
+  },
+};
 
 export default function Login() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const role = searchParams.get('role') === 'employee' ? 'employee' : 'admin';
+  const copy = roleCopy[lang] || roleCopy.en;
+  const [notice, setNotice] = useState('');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -19,91 +43,51 @@ export default function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const validateLogin = () => {
-    const trimmedEmail = email.trim();
-
-    if (!trimmedEmail) {
-      return 'Please enter your email address.';
-    }
-
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailPattern.test(trimmedEmail)) {
-      return 'Please enter a valid email address.';
-    }
-
-    if (!password) {
-      return 'Please enter your password.';
-    }
-
-    if (password.length < 6) {
-      return 'Password must be at least 6 characters long.';
-    }
-
-    return '';
+  const changeRole = (next) => {
+    setPassword('');
+    setShowPassword(false);
+    setError('');
+    setNotice('');
+    setSearchParams(next === 'employee' ? { role: 'employee' } : {}, { replace: true });
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setError('');
-
-    const validationError = validateLogin();
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
+    setNotice('');
+    const address = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) { setError(copy.email); return; }
+    if (!password) { setError(copy.password); return; }
 
     setLoading(true);
-
     try {
-      const trimmedEmail = email.trim();
-      const { data: emailExists, error: emailCheckError } = await supabase.rpc('email_exists_in_auth', {
-        email_input: trimmedEmail,
-      });
-
-      if (emailCheckError) {
-        throw new Error('Unable to verify this email in Supabase Authentication.');
-      }
-
-      if (!emailExists) {
-        throw new Error('This email is not registered in Supabase Authentication.');
-      }
-
-      const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-        email: trimmedEmail,
-        password,
-      });
-
-      if (signInError) throw normalizeSupabaseError(signInError);
-
-      const userId = signInData?.user?.id;
-      if (!userId) {
-        throw new Error('Authentication failed. Please try again.');
-      }
-
-      const { data: profile, error: profileError } = await supabase
-        .from('admin_profiles')
-        .select('id, role')
-        .eq('id', userId)
-        .maybeSingle();
-
-      if (profileError) {
-        throw new Error('Unable to verify admin access.');
-      }
-
-      if (!profile || profile.role !== 'admin') {
-        await supabase.auth.signOut();
-        throw new Error('This account is not an authenticated admin user.');
-      }
-
-      navigate('/dashboard');
-    } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : String(submitError));
+      const destination = await signInForRole(supabase, { email: address, password }, role);
+      navigate(destination, { replace: true });
+    } catch {
+      setError(copy.failed);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
+  };
+
+  const requestEmployeeReset = async () => {
+    setError('');
+    setNotice('');
+    const address = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) { setError(copy.email); return; }
+    setLoading(true);
+    try {
+      await supabase.auth.resetPasswordForEmail(address, { redirectTo: `${window.location.origin}/employee/setup` });
+    } catch {
+      // Keep the message identical whether or not an email can be sent.
+    } finally {
+      setNotice(copy.reset);
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="login-page">
+    <div className="login-page login-page--shared">
       <PublicNavbar />
       <div className="login-container">
         <section className="login-intro" aria-label={t('login_overview_label')}>
@@ -139,16 +123,23 @@ export default function Login() {
           </div>
 
           <div className="login-title">
-            <h1>{t('login_title_admin')}</h1>
-            <p>{t('login_subtitle_admin')}</p>
+            <h1>{copy.title}</h1>
+            <p>{copy.intro}</p>
           </div>
 
-          {error && (
-            <div className="login-error" role="alert">
-              <AlertCircle size={16} />
-              <span>{error}</span>
+          <fieldset className="login-role-picker" disabled={loading}>
+            <legend>{copy.as}</legend>
+            <div className="login-role-options">
+              <label className="login-role-option">
+                <input type="radio" name="login-role" value="admin" checked={role === 'admin'} onChange={() => changeRole('admin')} />
+                <ShieldCheck size={16} aria-hidden="true" /> {copy.admin}
+              </label>
+              <label className="login-role-option">
+                <input type="radio" name="login-role" value="employee" checked={role === 'employee'} onChange={() => changeRole('employee')} />
+                <UserRound size={16} aria-hidden="true" /> {copy.employee}
+              </label>
             </div>
-          )}
+          </fieldset>
 
           <form onSubmit={handleSubmit} className="login-form" noValidate>
             <div className="form-group">
@@ -157,7 +148,7 @@ export default function Login() {
                 <UserRound size={18} className="input-icon" />
                 <input
                   id="email"
-                  type="text"
+                  type="email"
                   autoComplete="username"
                   placeholder={t('login_ph_username')}
                   value={email}
@@ -185,7 +176,7 @@ export default function Login() {
                 <button
                   type="button"
                   className="password-toggle-btn"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? copy.hide : copy.show}
                   onClick={() => setShowPassword(prev => !prev)}
                   tabIndex={0}
                 >
@@ -195,22 +186,24 @@ export default function Login() {
             </div>
 
             <div className="auth-actions-row auth-actions-space-between">
-              <Link to="/forgot-password" className="auth-link">
-                Forgot password?
-              </Link>
+              {role === 'employee' ? (
+                <button type="button" className="auth-link login-inline-reset" onClick={requestEmployeeReset} disabled={loading}>{copy.forgot}</button>
+              ) : (
+                <Link to="/forgot-password" className="auth-link">{copy.forgot}</Link>
+              )}
             </div>
 
-            <button type="submit" className="btn btn-primary btn-full login-submit" disabled={loading}>
-              {loading ? (
-                <>
-                  <span className="spinner" />
-                  {t('login_signing_in')}
-                </>
-              ) : (
-                <>{t('login_btn_admin')} <ArrowRight size={17} /></>
-              )}
+            <button type="submit" className="btn btn-primary btn-full login-submit" disabled={loading} aria-busy={loading}>
+              <span>{copy.submit}</span>
+              {loading ? <span className="spinner" aria-hidden="true" /> : <ArrowRight size={17} aria-hidden="true" />}
             </button>
           </form>
+
+          <div className="login-feedback">
+            <p className="login-feedback-sizer" aria-hidden="true"><span>{copy.failed}</span><span>{copy.reset}</span></p>
+            <p className="login-feedback-error" role="alert">{error}</p>
+            <p role="status">{notice || (loading ? t('login_signing_in') : '')}</p>
+          </div>
 
           <div className="login-footer">
             <p>{t('login_footer')}</p>

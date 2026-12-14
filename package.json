@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-site-seo.mjs",
     "lint": "oxlint",
     "images:optimize": "python scripts/optimize_images.py",
     "preview": "vite preview"

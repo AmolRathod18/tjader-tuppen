@@ -179,7 +179,7 @@ export function ServicesPage() {
         <p>{tp('Professional, practical support from experienced hands, on site and in the workshop.')}</p>
       </section>
       <section className="tj-public-services tj-section" data-header-theme="light">
-        {services.map(({ number, title, description, image, icon: Icon }) => (
+        {services.map(({ number, title, description, image, icon: Icon }, index) => (
           <article className="tj-public-service" key={number}>
             <div className="tj-public-service-photo" style={{ '--media-focus': serviceImageFocus[Number(number) - 1] }}>
               <OptimizedImage src={image} alt={tp(title)} sizes="(max-width: 760px) 100vw, 50vw" />
@@ -189,7 +189,9 @@ export function ServicesPage() {
               <Icon size={21} strokeWidth={1.6} />
               <h2>{tp(title)}</h2>
               <p>{tp(description)}</p>
-              <Link to="/contact">{tp('Discuss your requirements')} <ArrowRight size={15} /></Link>
+              <Link to={publicServices[index].path} aria-label={`${tp('Learn more')}: ${tp(title)}`}>
+                {tp('Learn more')} <ArrowRight size={15} aria-hidden="true" />
+              </Link>
             </div>
           </article>
         ))}
@@ -200,7 +202,7 @@ export function ServicesPage() {
 }
 
 export function ProjectsPage() {
-  const { tp } = useLanguage();
+  const { lang, tp } = useLanguage();
 
   return (
     <>
@@ -221,6 +223,12 @@ export function ProjectsPage() {
           </figure>
         ))}
       </section>
+      <nav className="tj-project-catalogue tj-section" aria-labelledby="project-catalogue-heading" data-header-theme="light">
+        <h2 id="project-catalogue-heading">{lang === 'sv' ? 'Utforska olika projekttyper' : 'Explore our project types'}</h2>
+        <ul>{publicProjects.map(project => <li key={project.path}>
+          <Link to={project.path}>{tp(project.title)} <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        </li>)}</ul>
+      </nav>
       <section className="tj-project-note tj-section" data-header-theme="light">
         <MapPin size={17} />
         <p>{tp('Every job is different. We bring the right tools, practical experience and a reliable approach to your site.')}</p>

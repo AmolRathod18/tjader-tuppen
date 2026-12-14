@@ -5081,3 +5081,124 @@ textarea:focus-visible { outline: 2px solid #91B800; outline-offset: 2px; }
   .workflow-actions { width: 100%; }
   .workflow-actions .btn { flex: 1 1 auto; justify-content: center; }
 }
+
+/* Small-screen controls, keeping the desktop and print layouts unchanged. */
+.work-table-scroll-hint { display: none; }
+
+@media (max-width: 768px) {
+  .main-content > .header {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  .main-content > .header .header-left {
+    flex: 1 1 0;
+    gap: 8px;
+    padding-inline-end: 0;
+  }
+  .main-content > .header .header-left h1 {
+    font-size: clamp(14px, 4vw, 17px);
+    line-height: 1.15;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .main-content > .header .header-right {
+    position: static;
+    gap: 5px;
+    transform: none;
+  }
+  .main-content > .header .mobile-menu-button,
+  .main-content > .header .header-notifications-trigger {
+    width: 44px;
+    height: 44px;
+  }
+  .main-content > .header .dashboard-language-toggle button {
+    min-width: 34px;
+    min-height: 42px;
+  }
+  .header .header-notifications-popover {
+    max-height: calc(100vh - 80px);
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .app-layout .sidebar {
+    height: 100vh;
+    height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+    overscroll-behavior: contain;
+  }
+  .sidebar.mobile-open .sidebar-logo { padding-inline-end: 56px; }
+  .mobile-nav-backdrop { touch-action: none; }
+  .sidebar-drawer-close {
+    position: absolute;
+    inset-block-start: 16px;
+    inset-inline-end: 10px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 10px;
+    background: var(--color-sidebar);
+    color: #fff;
+    cursor: pointer;
+  }
+  .sidebar-drawer-close:focus-visible,
+  .table-work-entries:focus-visible { outline: 2px solid #91b800; outline-offset: -2px; }
+  .sidebar.mobile-open .sidebar-link { min-height: 44px; }
+
+  /* Keep export in normal flow: it must not cover report rows or phone safe areas. */
+  .page-content .report-actions-bottom {
+    position: static;
+    flex-wrap: wrap;
+    padding: 0;
+    margin-block: 14px max(12px, env(safe-area-inset-bottom));
+    border: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .page-content .report-actions-bottom .btn { flex: 1 1 140px; min-height: 44px; white-space: normal; }
+  .page-content .report-entries-card { margin-bottom: 0; }
+  .work-table-scroll-hint {
+    display: block;
+    margin: 0;
+    padding: 8px 16px;
+    color: var(--color-text-secondary);
+    font-size: 13px;
+  }
+
+  /* A 16px field prevents Safari from zooming the whole page on focus. */
+  .login-page .login-form .input-wrapper input,
+  .modal .feedback-form :is(input, textarea),
+  .portal-form :is(input:not([type="checkbox"]), select, textarea),
+  .page-content :is(.form-group, .filter-group) :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    font-size: 16px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .modal .modal-header > div { min-width: 0; overflow-wrap: anywhere; }
+  .modal .modal-close { flex: 0 0 auto; min-width: 44px; min-height: 44px; }
+  .modal .modal-body { min-height: 0; overscroll-behavior: contain; }
+  .modal .modal-footer .btn { min-height: 44px; white-space: normal; }
+  .employee-dashboard .employee-dashboard-identity > div { min-width: 0; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 768px) {
+  .report-employee-filter-menu .report-employee-filter-option {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .sidebar.mobile-open .sidebar-user,
+  .sidebar.mobile-open .sidebar-user-info { min-width: 0; }
+  .sidebar.mobile-open .sidebar-user-info :is(p, span) {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}

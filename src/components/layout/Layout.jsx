@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useLanguage } from '../../context/LanguageContext';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import Footer from './Footer';
@@ -11,8 +10,9 @@ export default function Layout({ children, employee }) {
   const [isMobileViewport, setIsMobileViewport] = useState(
     () => window.matchMedia('(max-width: 768px)').matches
   );
+  const menuTrigger = useRef(null);
+  const drawerClose = useRef(null);
   const location = useLocation();
-  const { t } = useLanguage();
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
@@ -49,6 +49,23 @@ export default function Layout({ children, employee }) {
     return () => document.removeEventListener('pointerdown', collapseOnOutsideClick);
   }, [isMobileViewport]);
 
+  useEffect(() => {
+    if (!mobileNavOpen) return undefined;
+    drawerClose.current?.focus({ preventScroll: true });
+    const closeOnEscape = event => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      event.preventDefault();
+      setMobileNavOpen(false);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      if (window.matchMedia('(max-width: 768px)').matches) {
+        requestAnimationFrame(() => menuTrigger.current?.focus({ preventScroll: true }));
+      }
+    };
+  }, [mobileNavOpen]);
+
   const handleMenuToggle = () => {
     if (isMobileViewport) {
       setMobileNavOpen(open => !open);
@@ -62,6 +79,9 @@ export default function Layout({ children, employee }) {
       <Sidebar
         employee={employee}
         mobileOpen={mobileNavOpen}
+        isMobileViewport={isMobileViewport}
+        closeRef={drawerClose}
+        onClose={() => setMobileNavOpen(false)}
         collapsed={sidebarCollapsed && !isMobileViewport}
         onExpand={() => setSidebarCollapsed(false)}
         onNavigate={() => setMobileNavOpen(false)}
@@ -70,15 +90,16 @@ export default function Layout({ children, employee }) {
         <button
           className="mobile-nav-backdrop"
           type="button"
-          aria-label={t('ui_close_navigation')}
+          aria-hidden="true"
+          tabIndex={-1}
           onClick={() => setMobileNavOpen(false)}
         />
       )}
-      <div className="main-content">
+      <div className="main-content" inert={mobileNavOpen}>
         <Header
           employee={employee}
-          mobileNavOpen={mobileNavOpen}
-          sidebarCollapsed={sidebarCollapsed}
+          menuTrigger={menuTrigger}
+          menuExpanded={isMobileViewport ? mobileNavOpen : !sidebarCollapsed}
           onMenuToggle={handleMenuToggle}
         />
         <main className="page-content animate-in">

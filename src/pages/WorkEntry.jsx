@@ -466,6 +466,7 @@ function ListView({ filtered, employeeGroups, totalHours, projects, employees, c
   filterClient, setFilterClient, filterProject, setFilterProject,
   filterDate, setFilterDate, clearFilters, hasFilters,
   onAdd, onEmployeeSelect, t, workEntries }) {
+  const { lang } = useLanguage();
 
   return (
     <div className="work-entry-page">
@@ -540,7 +541,11 @@ function ListView({ filtered, employeeGroups, totalHours, projects, employees, c
         </div>
 
         {/* Table */}
-        <div className="table-wrapper table-work-entries">
+        <p id="work-table-scroll-hint" className="work-table-scroll-hint">
+          {lang === 'sv' ? 'Svep i tabellen för att se fler kolumner.' : 'Swipe across the table to see more columns.'}
+        </p>
+        <div className="table-wrapper table-work-entries" role="region" tabIndex={0}
+          aria-label={t('page_work_entry')} aria-describedby="work-table-scroll-hint">
           <table>
             <thead>
               <tr>

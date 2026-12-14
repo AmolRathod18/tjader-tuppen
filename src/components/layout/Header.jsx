@@ -17,7 +17,7 @@ const PAGE_KEYS = {
   '/settings': { title: 'page_settings', subtitle: 'page_settings_sub' },
 };
 
-export default function Header({ mobileNavOpen, sidebarCollapsed, onMenuToggle, employee }) {
+export default function Header({ menuTrigger, menuExpanded, onMenuToggle, employee }) {
   const { pathname } = useLocation();
   const { lang, setLang, t } = useLanguage();
   const { auth } = useApp();
@@ -105,10 +105,11 @@ export default function Header({ mobileNavOpen, sidebarCollapsed, onMenuToggle, 
       <div className="header-left">
         <button
           className="mobile-menu-button"
+          ref={menuTrigger}
           type="button"
           onClick={onMenuToggle}
-          aria-label={t(mobileNavOpen || !sidebarCollapsed ? 'ui_close_navigation' : 'ui_open_navigation')}
-          aria-expanded={mobileNavOpen || !sidebarCollapsed}
+          aria-label={t(menuExpanded ? 'ui_close_navigation' : 'ui_open_navigation')}
+          aria-expanded={menuExpanded}
           aria-controls="admin-sidebar"
         >
           <Menu size={20} aria-hidden="true" />
@@ -122,13 +123,15 @@ export default function Header({ mobileNavOpen, sidebarCollapsed, onMenuToggle, 
         <span className="header-date">📅 {dateStr}</span>
 
         {/* Language Switcher */}
-        <div style={{
+        <div className="dashboard-language-toggle" role="group" aria-label={t('ui_language_selection')} style={{
           display: 'flex', gap: 0,
           border: '1px solid var(--color-border)',
           borderRadius: 8, overflow: 'hidden',
         }}>
           <button
             id="lang-en-btn"
+            type="button"
+            aria-pressed={lang === 'en'}
             onClick={() => setLang('en')}
             style={{
               padding: '5px 10px', border: 'none', cursor: 'pointer',
@@ -143,6 +146,8 @@ export default function Header({ mobileNavOpen, sidebarCollapsed, onMenuToggle, 
           </button>
           <button
             id="lang-sv-btn"
+            type="button"
+            aria-pressed={lang === 'sv'}
             onClick={() => setLang('sv')}
             style={{
               padding: '5px 10px', border: 'none', cursor: 'pointer',

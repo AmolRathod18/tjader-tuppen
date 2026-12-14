@@ -283,6 +283,7 @@ const swedish = {
     'Berätta vad du behöver. Vi går igenom arbetet och hittar den bästa vägen framåt.',
   'Field Welding': 'Fältsvetsning',
   'Custom Fabrication': 'Kundanpassad tillverkning',
+  'Learn more': 'Läs mer',
   'Welding Projects': 'Svetsprojekt',
   'Fabrication Projects': 'Tillverkningsprojekt',
   'Industrial Projects': 'Industriprojekt',

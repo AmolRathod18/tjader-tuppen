@@ -7,7 +7,7 @@ import {
   Truck,
   Wrench,
 } from 'lucide-react';
-import { landingMedia } from './landingMedia';
+import { landingMedia } from './landingMedia.js';
 
 const serviceImages = landingMedia.services;
 

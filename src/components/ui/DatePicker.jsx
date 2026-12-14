@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 
 const WEEKDAYS = { en: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], sv: ['Må', 'Ti', 'On', 'To', 'Fr', 'Lö', 'Sö'] };
@@ -28,6 +28,23 @@ export default function DatePicker({ value, onChange, id, name, required, disabl
   const [open, setOpen] = useState(false);
   const [viewDate, setViewDate] = useState(() => parseDate(value) || new Date());
   const containerRef = useRef(null);
+  const popupRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (!open) return undefined;
+    const alignPopup = () => {
+      const container = containerRef.current;
+      const popup = popupRef.current;
+      if (!container || !popup) return;
+      const anchor = container.getBoundingClientRect();
+      const viewportWidth = document.documentElement.clientWidth;
+      const left = Math.max(12, Math.min(anchor.left, viewportWidth - popup.offsetWidth - 12));
+      popup.style.left = `${left - anchor.left}px`;
+    };
+    alignPopup();
+    window.addEventListener('resize', alignPopup);
+    return () => window.removeEventListener('resize', alignPopup);
+  }, [open]);
 
   useEffect(() => {
     const close = event => {
@@ -71,7 +88,7 @@ export default function DatePicker({ value, onChange, id, name, required, disabl
       </button>
       {required && <input type="hidden" name={name} value={value || ''} required />}
       {open && (
-        <div className="date-picker-popover" role="dialog" aria-label={t('ui_swedish_calendar')}>
+        <div className="date-picker-popover" ref={popupRef} role="dialog" aria-label={t('ui_swedish_calendar')}>
           <div className="date-picker-heading">
             <button type="button" onClick={() => setViewDate(current => new Date(current.getFullYear(), current.getMonth() - 1, 1))} aria-label={t('ui_previous_month')}>‹</button>
             <strong>{MONTHS[lang][viewDate.getMonth()]} {viewDate.getFullYear()}</strong>

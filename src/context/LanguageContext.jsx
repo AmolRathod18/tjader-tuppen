@@ -20,8 +20,6 @@ export function LanguageProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = translations[lang].app_title;
-    document.querySelector('meta[name="description"]')?.setAttribute('content', translations[lang].app_description);
   }, [lang]);
 
   const setLang = (l) => {

@@ -5,7 +5,7 @@ import { useApp } from '../../context/AppContext';
 import OptimizedImage from '../ui/OptimizedImage';
 import {
   LayoutDashboard, Building2, FolderKanban, Users,
-  ClipboardList, BarChart3, LogOut, Settings, UserRound, MessageSquareText,
+  ClipboardList, BarChart3, LogOut, Settings, UserRound, MessageSquareText, X,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import logo from '../../assets/TJADERTUPPEN_Logo.jpeg';
@@ -22,7 +22,7 @@ const NAV_ITEMS = [
   { to: '/settings',    icon: Settings,      labelKey: 'nav_settings'    },
 ];
 
-export default function Sidebar({ mobileOpen, collapsed, onExpand, onNavigate, employee }) {
+export default function Sidebar({ mobileOpen, isMobileViewport, closeRef, onClose, collapsed, onExpand, onNavigate, employee }) {
   const { t } = useLanguage();
   const { auth, logout } = useApp();
   const location = useLocation();
@@ -63,7 +63,7 @@ export default function Sidebar({ mobileOpen, collapsed, onExpand, onNavigate, e
   }, [Boolean(employee), auth.isAuthenticated, location.pathname]);
 
   useEffect(() => {
-    if (!profileMenuOpen) return undefined;
+    if (!profileMenuOpen || (isMobileViewport && !mobileOpen)) return undefined;
 
     const updateMenuPosition = () => {
       const trigger = profileMenuRef.current?.querySelector('.sidebar-user');
@@ -91,7 +91,11 @@ export default function Sidebar({ mobileOpen, collapsed, onExpand, onNavigate, e
       document.removeEventListener('pointerdown', closeOnOutsidePointer);
       document.removeEventListener('keydown', closeOnEscape);
     };
-  }, [profileMenuOpen]);
+  }, [profileMenuOpen, isMobileViewport, mobileOpen]);
+
+  useEffect(() => {
+    if (isMobileViewport && !mobileOpen) setProfileMenuOpen(false);
+  }, [isMobileViewport, mobileOpen]);
 
   const handleLogout = (event) => {
     event.preventDefault();
@@ -106,8 +110,16 @@ export default function Sidebar({ mobileOpen, collapsed, onExpand, onNavigate, e
     <aside
       className={`sidebar${mobileOpen ? ' mobile-open' : ''}${collapsed ? ' collapsed' : ''}`}
       id="admin-sidebar"
+      inert={isMobileViewport && !mobileOpen}
+      role={mobileOpen ? 'dialog' : undefined}
+      aria-modal={mobileOpen || undefined}
+      aria-label={mobileOpen ? t('menu') : undefined}
       onClick={collapsed ? onExpand : undefined}
     >
+      {mobileOpen && <button type="button" className="sidebar-drawer-close" ref={closeRef}
+        aria-label={t('ui_close_navigation')} onClick={() => { setProfileMenuOpen(false); onClose(); }}>
+        <X size={20} aria-hidden="true" />
+      </button>}
       {/* Logo */}
       <div className="sidebar-logo">
         <OptimizedImage

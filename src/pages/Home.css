@@ -741,3 +741,29 @@
   .tj-landing .tj-hero-slide img { object-position: 54% 58%; }
   .tj-landing .tj-project-grid { grid-auto-rows: clamp(150px, 43vw, 255px); }
 }
+
+.tj-project-catalogue { padding-block: clamp(28px, 5vw, 56px); }
+.tj-project-catalogue h2 { margin: 0 0 14px; }
+.tj-project-catalogue ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 9px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.tj-project-catalogue a {
+  display: flex;
+  min-height: 44px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid rgba(32, 36, 33, .2);
+  border-radius: 8px;
+  color: inherit;
+  font-weight: 650;
+  text-decoration: none;
+}
+.tj-project-catalogue a svg { flex: none; }
+.tj-project-catalogue a:is(:hover, :focus-visible) { border-color: currentColor; text-decoration: underline; }

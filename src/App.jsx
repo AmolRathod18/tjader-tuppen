@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { AppProvider, useApp } from './context/AppContext';
 import { LanguageProvider } from './context/LanguageContext';
 import Layout from './components/layout/Layout';
+import SiteSeo from './components/SiteSeo';
 import FloatingScrollNavigation from './components/layout/FloatingScrollNavigation';
 
 import Dashboard  from './pages/Dashboard';
@@ -54,6 +55,7 @@ export default function App() {
     <LanguageProvider>
       <AppProvider>
         <BrowserRouter>
+          <SiteSeo />
           <Routes>
             <Route path="/" element={<Home />} />
             <Route element={<PublicSiteLayout />}>

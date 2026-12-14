@@ -65,6 +65,8 @@ Set `VITE_SUPABASE_DATABASE_QUOTA_BYTES` there as well if the quota differs from
 The rewrite in [`vercel.json`](./vercel.json) keeps React Router routes working on
 refresh.
 
+For Deno diagnostics in VS Code, see [Edge Function editor setup](./docs/vscode-edge-functions.md).
+
 ## Security and business rules
 
 Every browser-accessed table has RLS enabled. Business data and feedback

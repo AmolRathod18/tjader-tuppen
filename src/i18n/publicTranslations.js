@@ -11,6 +11,7 @@ const swedish = {
   'Main navigation': 'Huvudmeny',
   'Public navigation': 'Huvudmeny',
   'Footer navigation': 'Sidfotsmeny',
+  'Back to top': 'Tillbaka till toppen',
   'Back to home': 'Tillbaka till startsidan',
   'Admin login': 'Administratörsinloggning',
   'Management System': 'Ledningssystem',

@@ -12,10 +12,25 @@ const overview = [
   ['/contact', 'Contact Us for Welding & Industrial Service', 'Call Tjädertuppen Svets & Konsult to discuss welding, metal fabrication, repairs or mobile service at your site in Sweden.'],
 ];
 
+const detailDescriptions = {
+  '/services/welding': 'Tjädertuppen Svets & Konsult provides industrial and structural welding in Sweden, including on-site repairs and modifications to equipment and steelwork.',
+  '/services/industrial-fabrication': 'Custom metal components and assemblies for industrial use in Sweden. Get support with cutting, fitting, welding, and repairs to existing fabrications.',
+  '/services/field-welding': 'Need welding at your site? Tjädertuppen brings mobile welding and repair support to factories, project sites, and remote worksites across Sweden.',
+  '/services/maintenance-repairs': 'Keep industrial equipment in service with on-site maintenance, weld repairs, reinforcement, and practical modifications from Tjädertuppen.',
+  '/services/steel-metalwork': 'Steel and metalwork for industrial sites, from fabrication and fitting to on-site installation, structural repairs, and reinforcement.',
+  '/services/custom-fabrication': 'Get made-to-measure metal components, prototypes, and one-off builds designed around how the part will be used and fitted.',
+  '/projects/welding-projects': 'See the types of industrial welding and repair projects Tjädertuppen handles, including site welding, steel preparation, and fitting.',
+  '/projects/fabrication-projects': 'Explore Tjädertuppen’s fabrication work, from individual metal components to larger assemblies prepared for installation.',
+  '/projects/industrial-projects': 'Explore the welding, fabrication, maintenance, and repairs Tjädertuppen carries out for active industrial worksites.',
+  '/projects/machine-equipment-projects': 'See how Tjädertuppen repairs damaged industrial equipment, reinforces welded parts, and modifies machines to suit their working conditions.',
+  '/projects/steel-structure-projects': 'Explore steel structure work from Tjädertuppen, including structural fabrication, site fitting, installation, and welded reinforcement.',
+  '/projects/field-service-projects': 'See how Tjädertuppen brings mobile welding, repairs, and maintenance to customer facilities and project sites across Sweden.',
+};
+
 export const publicSeo = new Map([
   ...overview.map(([path, title, description]) => [path, { title: title + ' | ' + brand, description }]),
   ...[...publicServices, ...publicProjects].map(({ path, title, summary }) => [
-    path, { title: title + ' in Sweden | ' + brand, description: summary + ' From Tjädertuppen Svets & Konsult in Sweden.' },
+    path, { title: title + ' in Sweden | ' + brand, description: detailDescriptions[path] ?? summary },
   ]),
 ]);
 

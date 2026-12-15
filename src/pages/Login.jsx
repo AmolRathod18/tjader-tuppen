@@ -17,7 +17,6 @@ const roleCopy = {
     submit: 'Sign in', forgot: 'Forgot password?', email: 'Enter a valid email address.',
     password: 'Enter your password.', show: 'Show password', hide: 'Hide password',
     failed: 'Unable to sign in for this role. Check your email, password and selected role.',
-    reset: 'If the account is eligible, a reset link will be sent to that email.',
   },
   sv: {
     as: 'Logga in som', admin: 'Admin', employee: 'Anställd',
@@ -25,7 +24,6 @@ const roleCopy = {
     submit: 'Logga in', forgot: 'Glömt lösenordet?', email: 'Ange en giltig e-postadress.',
     password: 'Ange ditt lösenord.', show: 'Visa lösenord', hide: 'Dölj lösenord',
     failed: 'Det gick inte att logga in för den valda rollen. Kontrollera e-postadress, lösenord och roll.',
-    reset: 'Om kontot kan återställas skickas en återställningslänk till e-postadressen.',
   },
 };
 
@@ -35,7 +33,6 @@ export default function Login() {
   const [searchParams, setSearchParams] = useSearchParams();
   const role = searchParams.get('role') === 'employee' ? 'employee' : 'admin';
   const copy = roleCopy[lang] || roleCopy.en;
-  const [notice, setNotice] = useState('');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -47,14 +44,12 @@ export default function Login() {
     setPassword('');
     setShowPassword(false);
     setError('');
-    setNotice('');
     setSearchParams(next === 'employee' ? { role: 'employee' } : {}, { replace: true });
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
-    setNotice('');
     const address = email.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) { setError(copy.email); return; }
     if (!password) { setError(copy.password); return; }
@@ -66,22 +61,6 @@ export default function Login() {
     } catch {
       setError(copy.failed);
     } finally {
-      setLoading(false);
-    }
-  };
-
-  const requestEmployeeReset = async () => {
-    setError('');
-    setNotice('');
-    const address = email.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) { setError(copy.email); return; }
-    setLoading(true);
-    try {
-      await supabase.auth.resetPasswordForEmail(address, { redirectTo: `${window.location.origin}/employee/setup` });
-    } catch {
-      // Keep the message identical whether or not an email can be sent.
-    } finally {
-      setNotice(copy.reset);
       setLoading(false);
     }
   };
@@ -186,11 +165,7 @@ export default function Login() {
             </div>
 
             <div className="auth-actions-row auth-actions-space-between">
-              {role === 'employee' ? (
-                <button type="button" className="auth-link login-inline-reset" onClick={requestEmployeeReset} disabled={loading}>{copy.forgot}</button>
-              ) : (
-                <Link to="/forgot-password" className="auth-link">{copy.forgot}</Link>
-              )}
+              <Link to={role === 'employee' ? '/forgot-password?role=employee' : '/forgot-password'} className="auth-link">{copy.forgot}</Link>
             </div>
 
             <button type="submit" className="btn btn-primary btn-full login-submit" disabled={loading} aria-busy={loading}>
@@ -200,9 +175,9 @@ export default function Login() {
           </form>
 
           <div className="login-feedback">
-            <p className="login-feedback-sizer" aria-hidden="true"><span>{copy.failed}</span><span>{copy.reset}</span></p>
+            <p className="login-feedback-sizer" aria-hidden="true"><span>{copy.failed}</span></p>
             <p className="login-feedback-error" role="alert">{error}</p>
-            <p role="status">{notice || (loading ? t('login_signing_in') : '')}</p>
+            <p role="status">{loading ? t('login_signing_in') : ''}</p>
           </div>
 
           <div className="login-footer">

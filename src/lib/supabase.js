@@ -12,6 +12,18 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
-    detectSessionInUrl: true,
+    // The reset page handles recovery in a separate, non-persistent client.
+    detectSessionInUrl: !/^\/reset-password\/?$/i.test(window.location.pathname),
   },
 });
+
+export function createRecoveryClient() {
+  return createClient(supabaseUrl, supabaseAnonKey, {
+    auth: {
+      storageKey: 'tjadertuppen-password-recovery',
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
+}

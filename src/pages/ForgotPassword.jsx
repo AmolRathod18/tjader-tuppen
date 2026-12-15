@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, CheckCircle2, Mail, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { supabase } from '../lib/supabase';
+import { requestPasswordRecovery } from '../lib/passwordRecovery';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import OptimizedImage from '../components/ui/OptimizedImage';
 import logo from '../assets/TJADERTUPPEN_Logo.jpeg';
@@ -10,38 +11,42 @@ import logo from '../assets/TJADERTUPPEN_Logo.jpeg';
 const recovery = {
   en: {
     invalid: 'Enter a valid email address.', sending: 'Requesting reset link…',
-    success: 'If the email belongs to an account, you’ll receive a password reset link.',
-    title: 'Forgot password?', instructions: 'Enter the email address for your administrator account.',
-    label: 'Email', placeholder: 'Your administrator email', submit: 'Send reset link',
-    back: 'Back to sign in', introLabel: 'Password recovery overview', brand: 'Admin portal',
+    notice: 'If this address can receive a reset email, check your inbox and spam folder. If nothing arrives, contact the site administrator.',
+    offline: 'Could not connect. Check your connection and try again.',
+    title: 'Forgot password?', instructions: 'Enter the email address you use to sign in.',
+    label: 'Email', placeholder: 'Your sign-in email', submit: 'Send reset link',
+    back: 'Back to sign in', introLabel: 'Password recovery overview', brand: 'Staff portal',
     eyebrow: 'SECURITY', introTitle: 'Reset', introAccent: 'Access',
-    intro: 'Request a password reset link using your administrator email.',
-    admin: 'Administrator access', secure: 'Secure email reset',
+    intro: 'Request a password reset link using your sign-in email.',
+    admin: 'Staff access', secure: 'Secure email reset',
   },
   sv: {
     invalid: 'Ange en giltig e-postadress.', sending: 'Begär återställningslänk…',
-    success: 'Om e-postadressen tillhör ett konto får du en länk för att återställa lösenordet.',
-    title: 'Glömt lösenordet?', instructions: 'Ange e-postadressen till ditt administratörskonto.',
-    label: 'E-post', placeholder: 'Din e-postadress som administratör', submit: 'Skicka återställningslänk',
-    back: 'Tillbaka till inloggning', introLabel: 'Översikt för lösenordsåterställning', brand: 'Administratörsportal',
+    notice: 'Om återställningsmejl kan skickas till adressen, kontrollera inkorgen och skräpposten. Kontakta administratören om inget mejl kommer.',
+    offline: 'Det gick inte att ansluta. Kontrollera din anslutning och försök igen.',
+    title: 'Glömt lösenordet?', instructions: 'Ange e-postadressen du använder för att logga in.',
+    label: 'E-post', placeholder: 'Din e-postadress för inloggning', submit: 'Skicka återställningslänk',
+    back: 'Tillbaka till inloggning', introLabel: 'Översikt för lösenordsåterställning', brand: 'Personalportal',
     eyebrow: 'SÄKERHET', introTitle: 'Återställ', introAccent: 'åtkomst',
-    intro: 'Begär en återställningslänk med din e-postadress som administratör.',
-    admin: 'Administratörsåtkomst', secure: 'Säker återställning via e-post',
+    intro: 'Begär en återställningslänk med din e-postadress för inloggning.',
+    admin: 'Personalåtkomst', secure: 'Säker återställning via e-post',
   },
 };
 
 export default function ForgotPassword() {
   const { lang } = useLanguage();
   const copy = recovery[lang] || recovery.en;
+  const [searchParams] = useSearchParams();
+  const backToLogin = searchParams.get('role') === 'employee' ? '/login?role=employee' : '/login';
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [notice, setNotice] = useState('');
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
-    setSuccess('');
+    setNotice('');
 
     const trimmedEmail = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
@@ -50,15 +55,10 @@ export default function ForgotPassword() {
     }
     setLoading(true);
     try {
-      // Do not disclose account existence or account-specific provider errors.
-      await supabase.auth.resetPasswordForEmail(trimmedEmail, {
-        redirectTo: `${window.location.origin}/reset-password`,
-      });
-    } catch {
-      // Keep the public response identical even if delivery cannot be confirmed.
+      const state = await requestPasswordRecovery(supabase.auth, trimmedEmail, window.location.origin);
+      if (state === 'offline') setError(copy.offline);
+      else setNotice(copy.notice);
     } finally {
-      setSuccess(copy.success);
-      setEmail('');
       setLoading(false);
     }
   };
@@ -104,10 +104,10 @@ export default function ForgotPassword() {
             </div>
           )}
 
-          {success && (
-            <div className="auth-success" role="status">
-              <CheckCircle2 size={16} />
-              <span>{success}</span>
+          {notice && (
+            <div className="auth-inline-state" role="status">
+              <Mail size={16} aria-hidden="true" />
+              <span>{notice}</span>
             </div>
           )}
 
@@ -135,7 +135,7 @@ export default function ForgotPassword() {
           </form>
 
           <div className="auth-actions-row">
-            <Link to="/login" className="auth-link back-link">
+            <Link to={backToLogin} className="auth-link back-link">
               <ArrowLeft size={15} />
               {copy.back}
             </Link>

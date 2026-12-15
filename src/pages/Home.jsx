@@ -168,7 +168,7 @@ export default function Home() {
                 alt=""
                 loading={index === 0 ? 'eager' : 'lazy'}
                 fetchPriority={index === 0 ? 'high' : undefined}
-                sizes="100vw"
+                sizes="(max-width: 640px) 250vh, 100vw"
               />
             </div>
           ))}
@@ -377,7 +377,7 @@ export default function Home() {
                 src={item.image}
                 alt={tp(item.title)}
                 className={`fit-${item.fit}`}
-                sizes="(max-width: 700px) 50vw, 33vw"
+                sizes="(max-width: 640px) 90vw, (max-width: 700px) 50vw, 33vw"
               />
               <figcaption><span>0{index + 1}</span>{tp(item.title)}<ArrowUpRight size={15} /></figcaption>
             </figure>

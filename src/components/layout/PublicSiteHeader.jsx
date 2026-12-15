@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, MapPin, Menu, Phone, Sparkles, X } from 'lucide-react';
 import PublicNavbar, { PublicNavActions } from './PublicNavbar';
 import { useLanguage } from '../../context/LanguageContext';
 import { publicProjects, publicServices } from '../../config/publicCatalog';
@@ -14,16 +14,30 @@ const navigation = [
   { label: 'Contact', to: '/contact', type: 'link' },
 ];
 
+const utilityTaglines = [
+  'BUILT WITH PRECISION. DRIVEN BY QUALITY.',
+  'INDUSTRIAL WORK. DONE RIGHT.',
+  'QUALITY IN EVERY DETAIL.',
+];
+
 export default function PublicSiteHeader({ variant = 'page' }) {
   const { tp } = useLanguage();
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState('');
+  const [taglineIndex, setTaglineIndex] = useState(0);
   const [theme, setTheme] = useState('dark');
   const headerRef = useRef(null);
   const toggleRef = useRef(null);
   const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 900px)').matches);
   const isHero = variant === 'hero';
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setTaglineIndex(index => (index + 1) % utilityTaglines.length);
+    }, 5000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     const updateTheme = () => {
@@ -110,23 +124,45 @@ export default function PublicSiteHeader({ variant = 'page' }) {
       ref={headerRef}
       className={`tj-hero-header${isHero ? ' tj-home-header' : ' tj-page-header'} tj-header-theme-${theme}`}
     >
-      <PublicNavbar hideActions={compact} onBrandClick={closeMenu} />
-      <button
-        ref={toggleRef}
-        className="tj-menu-toggle"
-        aria-controls="tj-main-navigation"
-        type="button"
-        aria-label={tp(menuOpen ? 'Close navigation' : 'Open navigation')}
-        aria-expanded={menuOpen}
-        onClick={() => { setOpenDropdown(''); setMenuOpen(open => !open); }}
-      >
-        {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
-      </button>
-      <nav
-        id="tj-main-navigation"
-        className={`tj-section-nav${menuOpen ? ' is-open' : ''}`}
-        aria-label={tp('Main navigation')}
-      >
+      <div className="tj-header-utility">
+        <span className="tj-header-tagline">
+          <Sparkles size={13} strokeWidth={1.8} aria-hidden="true" />
+          <span key={taglineIndex}>{tp(utilityTaglines[taglineIndex])}</span>
+        </span>
+        <div className="tj-header-utility-contact">
+          <a
+            className="tj-header-phone"
+            href="tel:+46702862773"
+            aria-label={`${tp('Call us directly')}: +46 70 286 27 73`}
+          >
+            <Phone size={14} aria-hidden="true" />
+            <span>{tp('Call us directly')}</span>
+            <strong>+46 70 286 27 73</strong>
+          </a>
+          <span className="tj-header-service-area">
+            <MapPin size={14} aria-hidden="true" />
+            {tp('Serving Sweden')}
+          </span>
+        </div>
+      </div>
+      <div className="tj-header-main">
+        <PublicNavbar hideActions={compact} onBrandClick={closeMenu} />
+        <button
+          ref={toggleRef}
+          className="tj-menu-toggle"
+          aria-controls="tj-main-navigation"
+          type="button"
+          aria-label={tp(menuOpen ? 'Close navigation' : 'Open navigation')}
+          aria-expanded={menuOpen}
+          onClick={() => { setOpenDropdown(''); setMenuOpen(open => !open); }}
+        >
+          {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+        </button>
+        <nav
+          id="tj-main-navigation"
+          className={`tj-section-nav${menuOpen ? ' is-open' : ''}`}
+          aria-label={tp('Main navigation')}
+        >
         {navigation.map(({ label, to, end, type, items }) => {
           if (type === 'dropdown') {
             const expanded = openDropdown === label;
@@ -216,7 +252,8 @@ export default function PublicSiteHeader({ variant = 'page' }) {
           );
         })}
         {compact && <PublicNavActions inMenu onNavigate={closeMenu} onFeedbackOpen={closeMenu} />}
-      </nav>
+        </nav>
+      </div>
     </header>
   );
 }

@@ -217,7 +217,9 @@ export function ProjectsPage() {
             <OptimizedImage
               src={image}
               alt={tp(alt)}
-              sizes="(max-width: 700px) 50vw, 33vw"
+              sizes={className === 'tj-project-feature'
+                ? '(max-width: 640px) 90vw, (max-width: 700px) 50vw, 33vw'
+                : '(max-width: 700px) 50vw, 33vw'}
             />
             <figcaption><span>0{index + 1} / {tp(category)}</span><strong>{tp(title)}</strong><ArrowUpRight size={17} /></figcaption>
           </figure>
@@ -373,7 +375,7 @@ export function PublicDetailPage({ type }) {
           src={item.images[0]}
           alt=""
           loading="eager"
-          sizes="(max-width: 760px) 100vw, 60vw"
+          sizes="(max-width: 640px) 350vw, (max-width: 760px) 220vw, 60vw"
         />
         <div className="tj-detail-hero-shade" />
         <div className="tj-detail-hero-copy">
@@ -424,7 +426,7 @@ export function PublicDetailPage({ type }) {
               <OptimizedImage
                 src={image}
                 alt={`${tp(item.title)} — ${index + 1}`}
-                sizes="(max-width: 700px) 50vw, 33vw"
+                sizes="(max-width: 640px) 90vw, (max-width: 700px) 50vw, 33vw"
               />
               <figcaption><span>0{index + 1}</span> / {tp(item.title)}</figcaption>
             </figure>

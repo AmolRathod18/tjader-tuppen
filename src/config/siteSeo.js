@@ -5,7 +5,7 @@ const brand = 'Tjädertuppen Svets & Konsult';
 const image = siteOrigin + '/images/company/branded-service-pickup.jpeg';
 
 const overview = [
-  ['/', 'Welding & Industrial Services in Sweden', 'Tjädertuppen provides industrial welding, metal fabrication, on-site repairs and mobile field service across Sweden. Contact us to discuss your project.'],
+  ['/', 'Welding & Industrial Services in Sweden', 'Tjädertuppen is a welding company in Sweden offering industrial welding, metal fabrication and on-site repairs. Contact us for a quote.'],
   ['/about', 'About Our Welding & Fabrication Team', 'Meet Tjädertuppen Svets & Konsult, a Swedish team providing practical welding, fabrication and industrial field service.'],
   ['/services', 'Welding, Fabrication & Mobile On-site Repairs', 'Explore industrial welding, steel fabrication, mobile welding, maintenance and repairs from Tjädertuppen Svets & Konsult in Sweden.'],
   ['/projects', 'Welding, Steelwork & Field Service Projects', 'Explore Tjädertuppen’s welding, steel installation, fabrication and on-site industrial repairs across Sweden.'],

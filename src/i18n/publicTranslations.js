@@ -34,6 +34,8 @@ const swedish = {
   'Detail.': 'Detalj.',
   'Professional welding, fabrication and industrial services across Sweden.':
     'Professionell svetsning, tillverkning och industritjänster i hela Sverige.',
+  'A welding company in Sweden specializing in industrial welding, metal fabrication and on-site repairs.':
+    'Ett svetsföretag i Sverige med fokus på industrisvetsning, metallbearbetning och reparationer på plats.',
   'Get in Touch': 'Kontakta oss',
   'Our Services': 'Våra tjänster',
   'Crafted for the real world': 'Skapat för verkligheten',

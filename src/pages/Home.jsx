@@ -179,7 +179,7 @@ export default function Home() {
           <p className="tj-eyebrow tj-eyebrow-light"><span /> {tp('Swedish welding & industrial services')}</p>
           <h1 className="tj-hero-headline">{tp('Welding & industrial services')}<br /><em>{tp('across Sweden.')}</em></h1>
           <p className="tj-hero-lede">
-            {tp('Professional welding, fabrication and industrial services across Sweden.')}
+            {tp('A welding company in Sweden specializing in industrial welding, metal fabrication and on-site repairs.')}
           </p>
           <div className="tj-hero-actions">
             <a href="#contact" className="tj-button tj-button-lime">{tp('Get in Touch')} <ArrowUpRight size={17} /></a>

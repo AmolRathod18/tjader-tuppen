@@ -4,6 +4,7 @@ import { AppProvider, useApp } from './context/AppContext';
 import { LanguageProvider } from './context/LanguageContext';
 import Layout from './components/layout/Layout';
 import SiteSeo from './components/SiteSeo';
+import KevChat from './components/KevChat';
 import FloatingScrollNavigation from './components/layout/FloatingScrollNavigation';
 
 import Dashboard  from './pages/Dashboard';
@@ -94,6 +95,7 @@ export default function App() {
             } />
           </Routes>
           <FloatingScrollNavigation />
+          <KevChat />
         </BrowserRouter>
       </AppProvider>
     </LanguageProvider>

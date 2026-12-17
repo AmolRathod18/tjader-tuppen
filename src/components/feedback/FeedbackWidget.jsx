@@ -69,6 +69,7 @@ export default function FeedbackWidget({ onOpen } = {}) {
         type="button"
         className="feedback-launcher"
         aria-label={tp('Feedback')}
+        title={tp('Feedback')}
         onClick={() => {
           setError('');
           setIsOpen(true);

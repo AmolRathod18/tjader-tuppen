@@ -4,14 +4,13 @@ import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import OptimizedImage from '../ui/OptimizedImage';
 import logo from '../../assets/TJADERTUPPEN_Logo.jpeg';
-import FeedbackWidget from '../feedback/FeedbackWidget';
 
 function isPublicPath(pathname) {
   return ['/', '/about', '/services', '/projects', '/contact'].includes(pathname)
     || pathname.startsWith('/services/') || pathname.startsWith('/projects/');
 }
 
-export function PublicNavActions({ inMenu = false, onNavigate, onFeedbackOpen }) {
+export function PublicNavActions({ inMenu = false, onNavigate }) {
   const { lang, setLang, t, tp } = useLanguage();
   const { pathname } = useLocation();
   const isLogin = pathname === '/login';
@@ -19,13 +18,11 @@ export function PublicNavActions({ inMenu = false, onNavigate, onFeedbackOpen })
 
   return (
     <div className={inMenu ? 'tj-mobile-actions' : 'public-nav-actions'}>
-      {!inMenu && isPublicPath(pathname) && <FeedbackWidget />}
       {inMenu && <span className="tj-menu-language-label">{tp('Language')}</span>}
       <div className="public-nav-languages" role="group" aria-label={t('ui_language_selection')}>
         <button type="button" className={lang === 'en' ? 'active' : ''} onClick={() => setLang('en')} aria-pressed={lang === 'en'}>EN</button>
         <button type="button" className={lang === 'sv' ? 'active' : ''} onClick={() => setLang('sv')} aria-pressed={lang === 'sv'}>SV</button>
       </div>
-      {inMenu && isPublicPath(pathname) && <FeedbackWidget onOpen={onFeedbackOpen} />}
       <Link
         to={isLogin ? '/' : '/login'}
         className="public-nav-cta"

@@ -2,9 +2,13 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { publicSeo } from '../../config/siteSeo';
+import FloatingContactActions from './FloatingContactActions';
 
 const VIEWPORT_MARGIN = 12;
 const CONTROL_BORDER = 2;
+const CONTACT_RAIL_HEIGHT = 108;
+const FLOATING_CONTROLS = '.site-scroll-navigation, .tj-floating-contact';
 const INTERACTIVE_SELECTOR = 'a[href], button, input:not([type="hidden"]), select, textarea, [role="button"], [role="link"], [contenteditable="true"], form, dialog[open], [role="dialog"], [aria-modal="true"], [role="alert"], [role="status"]';
 
 function getControlMetrics() {
@@ -60,12 +64,12 @@ function getImportantRects() {
     return true;
   };
   const rects = [];
-  const modal = document.querySelector('dialog[open], [role="dialog"], [aria-modal="true"], .tj-public-image-viewer');
+  const modal = document.querySelector('dialog[open], [role="dialog"], [aria-modal="true"], .modal-overlay, .tj-public-image-viewer');
 
   if (modal && visible(modal) && modal.getBoundingClientRect().width > 0) return null;
 
   document.querySelectorAll(INTERACTIVE_SELECTOR).forEach(element => {
-    if (element.closest('.site-scroll-navigation') || !visible(element)) return;
+    if (element.closest(FLOATING_CONTROLS) || !visible(element)) return;
     const rect = element.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0) rects.push(rect);
   });
@@ -80,7 +84,7 @@ function getImportantRects() {
   while (textWalker.nextNode()) {
     const textNode = textWalker.currentNode;
     const parent = textNode.parentElement;
-    if (!parent || !textNode.nodeValue.trim() || parent.closest('.site-scroll-navigation') || !visible(parent)) continue;
+    if (!parent || !textNode.nodeValue.trim() || parent.closest(FLOATING_CONTROLS) || !visible(parent)) continue;
     const range = document.createRange();
     range.selectNodeContents(textNode);
     rects.push(...range.getClientRects());
@@ -167,6 +171,7 @@ function scrollTo(target, position) {
 
 export default function FloatingScrollNavigation() {
   const location = useLocation();
+  const showContact = publicSeo.has(location.pathname.replace(/\/+$/, '') || '/');
   const { t } = useLanguage();
   const [position, setPosition] = useState(null);
   const [scrollState, setScrollState] = useState({ current: 0, max: 0 });
@@ -250,34 +255,40 @@ export default function FloatingScrollNavigation() {
     scrollTo(target, Math.min(metrics.max, nextPosition));
   };
 
-  if (!position) return null;
+  if (!position && !showContact) return null;
 
+  const contactStyle = position && position.y >= CONTACT_RAIL_HEIGHT ? { top: position.y - CONTACT_RAIL_HEIGHT, bottom: 'auto' } : undefined;
   return (
-    <div
-      className="site-scroll-navigation"
-      data-layout={position.horizontal ? 'horizontal' : 'vertical'}
-      style={{ left: `${position.x}px`, top: `${position.y}px` }}
-      role="group"
-      aria-label={t('ui_scroll_navigation')}
-    >
-      <button
-        type="button"
-        onClick={scrollToTop}
-        disabled={scrollState.current <= 1}
-        aria-label={t('ui_scroll_top')}
-        title={t('ui_scroll_top')}
-      >
-        <ArrowUp size={19} aria-hidden="true" />
-      </button>
-      <button
-        type="button"
-        onClick={scrollDown}
-        disabled={scrollState.current >= scrollState.max - 1}
-        aria-label={t('ui_scroll_down')}
-        title={t('ui_scroll_down')}
-      >
-        <ArrowDown size={19} aria-hidden="true" />
-      </button>
-    </div>
+    <>
+      {showContact && <FloatingContactActions style={contactStyle} />}
+      {position && (
+        <div
+          className="site-scroll-navigation"
+          data-layout={position.horizontal ? 'horizontal' : 'vertical'}
+          style={{ left: `${position.x}px`, top: `${position.y}px` }}
+          role="group"
+          aria-label={t('ui_scroll_navigation')}
+        >
+          <button
+            type="button"
+            onClick={scrollToTop}
+            disabled={scrollState.current <= 1}
+            aria-label={t('ui_scroll_top')}
+            title={t('ui_scroll_top')}
+          >
+            <ArrowUp size={19} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={scrollDown}
+            disabled={scrollState.current >= scrollState.max - 1}
+            aria-label={t('ui_scroll_down')}
+            title={t('ui_scroll_down')}
+          >
+            <ArrowDown size={19} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+    </>
   );
 }

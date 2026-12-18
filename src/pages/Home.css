@@ -958,7 +958,7 @@
   60%, 100% { opacity: 0; transform: scale(1.42); }
 }
 .tj-floating-contact .feedback-launcher:hover { background: #d6f000; }
-.tj-floating-contact :is(a, button):focus-visible, .tj-header-utility .tj-theme-switch:focus-visible {
+.tj-floating-contact :is(a, button):focus-visible {
   outline: 2px solid #d6f000;
   outline-offset: 3px;
 }
@@ -966,68 +966,10 @@
 body:has(.modal-overlay, dialog[open], .tj-section-nav.is-open) .tj-floating-contact {
   visibility: hidden;
 }
-.tj-header-utility .tj-theme-switch {
-  display: inline-grid;
-  width: 32px;
-  height: 30px;
-  flex: 0 0 auto;
-  padding: 0;
-  place-items: center;
-  border: 1px solid var(--tj-header-control-border);
-  border-radius: 7px;
-  background: var(--tj-header-control);
-  color: var(--tj-header-ink);
-  cursor: pointer;
-}
-.tj-header-utility .tj-theme-switch:hover { border-color: currentColor; }
 @media (max-width: 640px) {
   .tj-header-tagline { min-width: 0; }
   .tj-header-tagline > span { overflow: hidden; text-overflow: ellipsis; }
 }
 @media (max-height: 270px) {
   .tj-floating-contact { width: auto; grid-auto-flow: column; }
-}
-
-.tj-landing[data-public-theme="dark"] {
-  color-scheme: dark;
-  --tj-paper: #151916;
-  --tj-ink: #f3f5ed;
-  --tj-muted: #b1bdb1;
-  --tj-line: #48544a;
-  --tj-night-card: #222a24;
-  --tj-night-raised: #2b352d;
-  --tj-night-accent: #d4e68d;
-}
-.tj-landing[data-public-theme="dark"] :is(.tj-expertise-banner, .tj-service,
-  .tj-public-hero, .tj-public-service, .tj-contact-details > *, .tj-footer,
-  .tj-feedback-card, .tj-service-copy > a) {
-  background: var(--tj-night-card);
-  border-color: var(--tj-line);
-}
-.tj-landing[data-public-theme="dark"] .tj-feedback-section { background: var(--tj-paper); color: var(--tj-ink); }
-.tj-landing[data-public-theme="dark"] :is(.tj-public-service:hover, .tj-service-copy > a:hover,
-  .tj-footer .tj-footer-phone:hover) { background: var(--tj-night-raised); }
-.tj-landing[data-public-theme="dark"] :is(.tj-eyebrow:not(.tj-eyebrow-light),
-  .tj-about h2 em, .tj-section-heading h2 em, .tj-why h2 em,
-  .tj-public-hero h1 em, .tj-page-heading h1 em, .tj-subpage-story h2 em,
-  .tj-contact-faq-heading h2 em, .tj-about-values svg, .tj-why-list svg,
-  .tj-page-checklist svg, .tj-public-service-copy > svg, .tj-public-service-copy a svg,
-  .tj-project-note svg, .tj-contact-detail-icon, .tj-contact-faq-list summary svg,
-  .tj-text-link:hover svg, .tj-feedback-rating,
-  .tj-footer :is(.tj-footer-phone, .tj-footer-location, .tj-footer-contact-link) svg) {
-  color: var(--tj-night-accent);
-}
-.tj-landing[data-public-theme="dark"] :is(.tj-expertise-item, .tj-about-values li,
-  .tj-service-number, .tj-public-service-number, .tj-contact-detail-hint,
-  .tj-project-note, .tj-footer-logo small, .tj-footer .tj-footer-brand > p,
-  .tj-footer .tj-footer-links a, .tj-footer .tj-footer-location, .tj-footer-bottom,
-  .tj-feedback-card > span, .tj-feedback-empty) { color: var(--tj-muted); }
-.tj-landing[data-public-theme="dark"] :is(.tj-service-copy > a, .tj-public-service-copy a,
-  .tj-page-checklist, .tj-project-note a, .tj-feedback-card > p,
-  .tj-footer .tj-footer-links a:is(:hover, [aria-current="page"])) { color: var(--tj-ink); }
-.tj-landing[data-public-theme="dark"] :is(.tj-contact-faq-list, .tj-contact-faq-list details,
-  .tj-contact-detail-icon, .tj-footer .tj-footer-phone, .tj-project-catalogue a,
-  .tj-service:is(:hover, :focus-within)) { border-color: var(--tj-line); }
-.tj-landing[data-public-theme="dark"] .tj-footer :is(a, button):focus-visible {
-  outline-color: var(--tj-night-accent);
 }

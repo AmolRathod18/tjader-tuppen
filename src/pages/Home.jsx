@@ -25,7 +25,6 @@ import ApprovedFeedback from '../components/feedback/ApprovedFeedback';
 import OptimizedImage from '../components/ui/OptimizedImage';
 import { landingMedia, serviceImageFocus } from '../config/landingMedia';
 import { useLanguage } from '../context/LanguageContext';
-import usePublicTheme from '../context/usePublicTheme';
 import './Home.css';
 
 const services = [
@@ -85,7 +84,6 @@ const expertise = [
 
 export default function Home() {
   const { tp } = useLanguage();
-  const { theme, toggleTheme } = usePublicTheme();
   const weldingVideoRef = useRef(null);
   const serviceImageDialogRef = useRef(null);
   const [videoPlaying, setVideoPlaying] = useState(false);
@@ -148,8 +146,8 @@ export default function Home() {
   };
 
   return (
-    <main className="tj-landing" data-public-theme={theme}>
-      <PublicSiteHeader variant="hero" publicTheme={theme} onThemeToggle={toggleTheme} />
+    <main className="tj-landing">
+      <PublicSiteHeader variant="hero" />
       <section className="tj-hero" id="home" data-header-theme="dark">
         <div
           className="tj-hero-slides"

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowRight, ChevronDown, MapPin, Menu, Moon, Phone, Sparkles, Sun, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, MapPin, Menu, Phone, Sparkles, X } from 'lucide-react';
 import PublicNavbar, { PublicNavActions } from './PublicNavbar';
 import { useLanguage } from '../../context/LanguageContext';
 import { publicProjects, publicServices } from '../../config/publicCatalog';
@@ -20,7 +20,7 @@ const utilityTaglines = [
   'QUALITY IN EVERY DETAIL.',
 ];
 
-export default function PublicSiteHeader({ variant = 'page', publicTheme, onThemeToggle }) {
+export default function PublicSiteHeader({ variant = 'page' }) {
   const { tp } = useLanguage();
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -31,19 +31,6 @@ export default function PublicSiteHeader({ variant = 'page', publicTheme, onThem
   const toggleRef = useRef(null);
   const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 900px)').matches);
   const isHero = variant === 'hero';
-  const darkMode = publicTheme === 'dark';
-  const themeSwitch = (
-    <button
-      className="tj-theme-switch"
-      type="button"
-      aria-label={tp('Dark theme')}
-      aria-pressed={darkMode}
-      title={tp(darkMode ? 'Switch to light theme' : 'Switch to dark theme')}
-      onClick={onThemeToggle}
-    >
-      {darkMode ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
-    </button>
-  );
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -135,7 +122,7 @@ export default function PublicSiteHeader({ variant = 'page', publicTheme, onThem
   return (
     <header
       ref={headerRef}
-      className={`tj-hero-header${isHero ? ' tj-home-header' : ' tj-page-header'} tj-header-theme-${darkMode ? 'dark' : theme}`}
+      className={`tj-hero-header${isHero ? ' tj-home-header' : ' tj-page-header'} tj-header-theme-${theme}`}
     >
       <div className="tj-header-utility">
         <span className="tj-header-tagline">
@@ -143,7 +130,6 @@ export default function PublicSiteHeader({ variant = 'page', publicTheme, onThem
           <span key={taglineIndex}>{tp(utilityTaglines[taglineIndex])}</span>
         </span>
         <div className="tj-header-utility-contact">
-          {themeSwitch}
           <a
             className="tj-header-phone"
             href="tel:+46702862773"

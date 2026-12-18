@@ -1,7 +1,4 @@
 const swedish = {
-  'Dark theme': 'Mörkt tema',
-  'Switch to light theme': 'Byt till ljust tema',
-  'Switch to dark theme': 'Byt till mörkt tema',
   'Contact options': 'Kontaktalternativ',
   'Chat on WhatsApp': 'Chatta på WhatsApp',
   Home: 'Hem',

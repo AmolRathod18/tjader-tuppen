@@ -1,16 +1,14 @@
 # Kev: public website chat
 
-The Kev button appears in the lower left on public pages only. Customers can type questions in English or Swedish. Kev answers with approved service descriptions, coverage and enquiry guidance, or offers to open WhatsApp for the team. It does not give prices, promise dates or send messages. The WhatsApp quote template can be edited before the visitor sends it.
+Kev is available on public pages. The built-in replies answer common company questions without an API key. Optional conversational AI answers differently phrased questions, follows up on the recent conversation, and can answer ordinary general-knowledge questions. It has no live search, admin access, or messaging ability. Company details come from the public catalogue and approved reference facts. The company must confirm exact pricing, availability, certifications and job-specific details.
 
-Chat messages stay in browser memory by default. **Read aloud** is offered where the browser provides a local voice matching the site language. There is no microphone or cloud speech integration.
+The AI switch is hidden until the server is configured. A visitor must opt in first. With AI on, only the current question and up to two earlier question-and-answer turns from that opt-in session are sent to OpenAI. Switching it off clears that context. Do not enter personal or confidential information. The API uses store:false; this does not promise zero provider retention. Review the site's privacy notice and OpenAI API data controls before enabling. Read-aloud uses available local browser voices.
 
-The built-in answers work without an API key. Optional AI matching classifies a visitor’s question into a predefined topic. It never presents free-form model output. It is hidden unless configured, and the visitor then has to switch it on. Only the current question is sent; no names, contact details or confidential information should be typed into it. The request uses store:false, which is not a promise of zero provider retention. Review the site privacy notice and [OpenAI API data controls](https://platform.openai.com/docs/guides/your-data) before enabling.
-
-Set server-only Vercel variables in preview first (never prefix with VITE_):
+Configure server-only variables on a Vercel Preview environment first (never use a VITE_ prefix):
 
 - KEV_AI_ENABLED=true
-- OPENAI_API_KEY (a project-specific key)
+- OPENAI_API_KEY (dedicated project key)
 - UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN (write access)
-- KEV_AI_MODEL (optional; otherwise gpt-4.1-mini)
+- KEV_AI_MODEL (optional; defaults to gpt-4.1-mini)
 
-The backend stops before any model call if the durable quota store is unavailable. The namespace allows 30 AI attempts per UTC day; use a separate preview store and add platform rate limiting before public rollout. Test with synthetic questions. Ordinary local Vite preview has built-in answers but no hosted AI route. Run node --test tests for automated coverage.
+Use a separate Redis for Preview. The route fails closed without Redis and allows up to 30 provider requests per UTC day. Use a dedicated OpenAI project budget and add deployment-side per-client rate limits before public rollout. No credentials belong in chat or code. Ordinary Vite serves the built-in chat only. Use the preview to test a general question, a follow-up, a company question, and an unknown company price using no personal details. If offline or rate-limited, Kev returns the built-in response and shows a notice. Run node --test tests and npm run build for automated checks.

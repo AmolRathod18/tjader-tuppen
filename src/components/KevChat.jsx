@@ -4,23 +4,23 @@ import { Link, useLocation } from 'react-router-dom';
 import { publicSeo } from '../config/siteSeo';
 import { publicServices } from '../config/publicCatalog';
 import { useLanguage } from '../context/LanguageContext';
-import { detectKevTopic, kevReply, kevTopics } from '../lib/kevChat';
+import { detectKevTopic, kevReply, kevAiReply } from '../lib/kevChat';
 import './KevChat.css';
 
 const copy = {
   en: {
     open: 'Chat with Kev', sub: 'Tjädertuppen website assistant', close: 'Close Kev', ask: 'Ask Kev a question',
     placeholder: 'Type your question…', send: 'Send', read: 'Read the reply aloud', thinking: 'Kev is thinking…',
-    active: 'AI matching is on', opt: 'Use AI for questions',
-    note: 'With AI on, your question goes to OpenAI. Don’t include names, contact details or confidential information.',
+    active: 'Conversational AI is on', opt: 'Enable AI for general questions and follow-ups',
+    note: 'With AI on, your question and up to two recent chat turns go to OpenAI. Don’t include personal or confidential information.',
     offline: 'AI is unavailable right now. Kev answered from the site’s built-in information.',
     chips: ['What services do you offer?', 'Do you weld on-site?', 'How do I get a quote?'],
   },
   sv: {
     open: 'Chatta med Kev', sub: 'Tjädertuppens webbassistent', close: 'Stäng Kev', ask: 'Ställ en fråga till Kev',
     placeholder: 'Skriv din fråga…', send: 'Skicka', read: 'Läs upp svaret', thinking: 'Kev tänker…',
-    active: 'AI-tolkning är på', opt: 'Använd AI för frågor',
-    note: 'När AI är på skickas din fråga till OpenAI. Ange inga namn, kontaktuppgifter eller känsliga uppgifter.',
+    active: 'AI-chatten är på', opt: 'Aktivera AI för allmänna frågor och följdfrågor',
+    note: 'När AI är på skickas din fråga och upp till två tidigare frågor och svar till OpenAI. Dela inga personuppgifter eller känsliga uppgifter.',
     offline: 'AI är inte tillgänglig just nu. Kev svarade utifrån webbplatsens information.',
     chips: ['Vilka tjänster erbjuder ni?', 'Svetsar ni på plats?', 'Hur får jag en offert?'],
   },
@@ -37,6 +37,7 @@ function KevPanel() {
   const [configured, setConfigured] = useState(false);
   const [offline, setOffline] = useState(false);
   const [voice, setVoice] = useState(null);
+  const aiHistory = useRef([]);
   const launcher = useRef(null);
   const input = useRef(null);
   const log = useRef(null);
@@ -83,24 +84,31 @@ function KevPanel() {
     setQuestion('');
     setOffline(false);
     setMessages(items => [...items.slice(-19), { role: 'visitor', text: value }]);
-    let topic = detectKevTopic(value);
+    const directTopic = detectKevTopic(value);
+    const previousTopic = messages.findLast(message => message.role === 'kev' && !['greeting', 'thanks', 'unknown', 'clarify', 'clarifySubject'].includes(message.topic))?.topic;
+    const topic = directTopic === 'unknown' ? detectKevTopic(value, previousTopic) : directTopic;
+    const details = directTopic === 'unknown' && topic !== 'unknown';
+    let reply = kevReply(topic, lang, publicServices, tp, { details });
     if (configured && useAi) {
       setBusy(true);
       try {
         const response = await fetch('/api/kev-chat', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ question: value }), signal: AbortSignal.timeout(9500),
+          body: JSON.stringify({ question: value, lang, history: aiHistory.current }), signal: AbortSignal.timeout(11500),
         });
         if (!response.ok) throw new Error('Unavailable');
-        const answer = (await response.json()).topic;
-        if (kevTopics.includes(answer) && answer !== 'unknown') topic = answer;
+        const answer = kevAiReply(await response.json(), lang);
+        if (!answer) throw new Error('Invalid answer');
+        reply = answer;
+        aiHistory.current = [...aiHistory.current, { question: value, answer: answer.text.slice(0, 600) }].slice(-2);
       } catch {
         setOffline(true);
       } finally { setBusy(false); }
     }
-    setMessages(items => [...items, { ...kevReply(topic, lang, publicServices, tp), role: 'kev' }]);
+    setMessages(items => [...items, { ...reply, role: 'kev', topic }]);
     window.requestAnimationFrame(() => input.current?.focus());
   }
+
 
   function speak() {
     if (!voice) return;
@@ -134,7 +142,7 @@ function KevPanel() {
           {offline && <small>{c.offline}</small>}
         </div>
         {!messages.length && <div className="tj-kev-chips">{c.chips.map(chip => <button key={chip} type="button" onClick={() => send(chip)}>{chip}</button>)}</div>}
-        {configured && <div className="tj-kev-ai"><label><input type="checkbox" checked={useAi} disabled={busy} onChange={event => setUseAi(event.target.checked)} /> {useAi ? c.active : c.opt}</label><small>{c.note}</small></div>}
+        {configured && <div className="tj-kev-ai"><label><input type="checkbox" checked={useAi} disabled={busy} onChange={event => { aiHistory.current = []; setUseAi(event.target.checked); }} /> {useAi ? c.active : c.opt}</label><small>{c.note}</small></div>}
         <form className="tj-kev-composer" onSubmit={event => { event.preventDefault(); send(question); }}>
           <input ref={input} type="text" aria-label={c.ask} value={question} onChange={event => setQuestion(event.target.value)}
             placeholder={c.placeholder} maxLength={380} autoComplete="off" />

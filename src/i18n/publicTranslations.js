@@ -20,7 +20,7 @@ const swedish = {
   'Back to home': 'Tillbaka till startsidan',
   'Sign in': 'Logga in',
   Language: 'Språk',
-  'Admin login': 'Administratörsinloggning',
+  'Login': 'Logga in',
   'Management System': 'Ledningssystem',
   'BUILT WITH PRECISION. DRIVEN BY QUALITY.': 'BYGGT MED PRECISION. DRIVET AV KVALITET.',
   'INDUSTRIAL WORK. DONE RIGHT.': 'INDUSTRIARBETE. GJORT RÄTT.',

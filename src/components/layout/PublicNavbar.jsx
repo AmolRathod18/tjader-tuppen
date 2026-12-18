@@ -14,7 +14,7 @@ export function PublicNavActions({ inMenu = false, onNavigate }) {
   const { lang, setLang, t, tp } = useLanguage();
   const { pathname } = useLocation();
   const isLogin = pathname === '/login';
-  const actionLabel = tp(isLogin ? 'Back to home' : inMenu ? 'Sign in' : 'Admin login');
+  const actionLabel = tp(isLogin ? 'Back to home' : 'Login');
 
   return (
     <div className={inMenu ? 'tj-mobile-actions' : 'public-nav-actions'}>
